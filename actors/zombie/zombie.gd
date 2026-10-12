@@ -5,7 +5,7 @@ extends CharacterBody2D
 signal died(zombie: Zombie)
 
 @export_group("Здоровье")
-@export var max_hp: int = 3
+@export var max_hp: int = 50
 ## Радиус «тела» для попадания дугой (не путать с коллизией).
 @export var hit_radius: float = 10.0
 
@@ -19,6 +19,7 @@ signal died(zombie: Zombie)
 @export var knockback_friction: float = 1400.0
 @export var hit_tint: Color = Color(1.0, 0.45, 0.45)
 @export var splatter_scene: PackedScene
+@export var damage_number_scene: PackedScene
 
 var hp: int
 var speed: float
@@ -60,12 +61,22 @@ func hit(damage: int, from_pos: Vector2) -> bool:
 	var dir := (global_position - from_pos).normalized()
 	if dir == Vector2.ZERO:
 		dir = Vector2.from_angle(randf() * TAU)
+	_spawn_damage_number(damage, hp <= 0)
 	if hp <= 0:
 		_die(dir)
 		return true
 	_knockback = dir * knockback_force
 	_play_hit_react()
 	return false
+
+
+func _spawn_damage_number(amount: int, killed: bool) -> void:
+	if damage_number_scene == null:
+		return
+	var number := damage_number_scene.instantiate() as DamageNumber
+	get_parent().add_child(number)
+	number.global_position = global_position + Vector2(randf_range(-8.0, 8.0), -48.0)
+	number.show_damage(amount, Streak.level, killed)
 
 
 func _play_hit_react() -> void:
@@ -82,6 +93,7 @@ func _play_hit_react() -> void:
 func _die(dir: Vector2) -> void:
 	_alive = false
 	remove_from_group("zombies")
+	Streak.add_kill()
 	collision_layer = 0
 	collision_mask = 0
 	if splatter_scene:

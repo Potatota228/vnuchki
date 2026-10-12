@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://actors/zombie/zombie.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://fx/splatter.tscn" id="2_splatter"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
+radius = 9.0
+
+[node name="Zombie" type="CharacterBody2D" groups=["zombies"]]
+collision_layer = 2
+collision_mask = 3
+motion_mode = 1
+script = ExtResource("1_script")
+splatter_scene = ExtResource("2_splatter")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Body" type="Polygon2D" parent="Visual"]
+color = Color(0.42, 0.52, 0.33, 1)
+polygon = PackedVector2Array(-10, 0, 10, 0, 9, -32, -9, -32)
+
+[node name="Head" type="Polygon2D" parent="Visual"]
+color = Color(0.6, 0.7, 0.4, 1)
+polygon = PackedVector2Array(7, -38, 4.95, -33.05, 0, -31, -4.95, -33.05, -7, -38, -4.95, -42.95, 0, -45, 4.95, -42.95)
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_feet")

@@ -1,0 +1,145 @@
+class_name Grandma
+extends CharacterBody2D
+## Бабка: движение по экрану (WASD), ручной удар клюкой по дуге в сторону прицела.
+
+signal attacked(direction: Vector2, hits: int, kills: int)
+
+@export_group("Движение")
+@export var move_speed: float = 230.0
+
+@export_group("Удар клюкой")
+@export var attack_damage: int = 1
+@export var attack_cooldown: float = 0.3
+## Нажатие чуть раньше конца кулдауна запоминается, а не теряется.
+@export var attack_buffer_time: float = 0.12
+@export var arc_radius: float = 95.0:
+	set(value):
+		arc_radius = value
+		if is_node_ready():
+			_rebuild_arc()
+@export_range(10.0, 360.0) var arc_angle_deg: float = 120.0:
+	set(value):
+		arc_angle_deg = value
+		if is_node_ready():
+			_rebuild_arc()
+
+@export_group("Отклик удара")
+@export var hit_hitstop: float = 0.03 ## попали, но никого не убили
+@export var hit_shake: float = 0.12
+@export var kill_hitstop: float = 0.06 ## убили хотя бы одного
+@export var kill_hitstop_per_extra: float = 0.01 ## + за каждого следующего в том же ударе
+@export var kill_shake: float = 0.3
+@export var kill_shake_per_extra: float = 0.05
+## Дальше этого числа убийств за один удар отклик не растёт.
+@export var max_juice_kills: int = 6
+
+@export_group("Отладка")
+@export var show_arc_preview: bool = true
+@export var arc_idle_color: Color = Color(1, 1, 1, 0.18)
+@export var arc_swing_color: Color = Color(1, 0.95, 0.7, 0.9)
+
+var _last_aim: Vector2 = Vector2.RIGHT
+var _cooldown_left: float = 0.0
+var _buffer_left: float = 0.0
+var _arc_tween: Tween
+
+@onready var _aim_pivot: Node2D = $AimPivot
+@onready var _arc: Line2D = $AimPivot/ArcPreview
+@onready var _camera: Camera2D = $Camera2D
+
+
+func _ready() -> void:
+	JuiceFX.register_camera(_camera)
+	_rebuild_arc()
+	_arc.default_color = _idle_color()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("attack"):
+		_buffer_left = attack_buffer_time
+
+
+func _physics_process(delta: float) -> void:
+	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	velocity = input * move_speed
+	move_and_slide()
+
+	var aim := get_aim_direction()
+	_aim_pivot.rotation = aim.angle()
+
+	_cooldown_left = maxf(_cooldown_left - delta, 0.0)
+	_buffer_left = maxf(_buffer_left - delta, 0.0)
+	if _buffer_left > 0.0 and _cooldown_left <= 0.0:
+		_buffer_left = 0.0
+		_cooldown_left = attack_cooldown
+		_attack(aim)
+
+
+## Куда смотрит удар. Сейчас по мыши; сюда же потом добавится правый стик геймпада.
+func get_aim_direction() -> Vector2:
+	var to_mouse := get_global_mouse_position() - global_position
+	if to_mouse.length_squared() > 4.0:
+		_last_aim = to_mouse.normalized()
+	return _last_aim
+
+
+func _attack(dir: Vector2) -> void:
+	var half_angle := deg_to_rad(arc_angle_deg) * 0.5
+	var hits := 0
+	var kills := 0
+	for node in get_tree().get_nodes_in_group("zombies"):
+		var zombie := node as Zombie
+		if zombie == null or not zombie.is_alive():
+			continue
+		var to_zombie := zombie.global_position - global_position
+		var dist := to_zombie.length()
+		if dist > arc_radius + zombie.hit_radius:
+			continue
+		# Вплотную стоящих бьём всегда, иначе проверяем угол дуги.
+		if dist > zombie.hit_radius and absf(dir.angle_to(to_zombie)) > half_angle:
+			continue
+		hits += 1
+		if zombie.hit(attack_damage, global_position):
+			kills += 1
+
+	_flash_arc()
+	_play_juice(hits, kills)
+	attacked.emit(dir, hits, kills)
+
+
+func _play_juice(hits: int, kills: int) -> void:
+	if kills > 0:
+		var extra := mini(kills, max_juice_kills) - 1
+		JuiceFX.hitstop(kill_hitstop + kill_hitstop_per_extra * extra)
+		JuiceFX.add_trauma(kill_shake + kill_shake_per_extra * extra)
+		JuiceFX.rumble(0.4, 0.8, 0.12)
+	elif hits > 0:
+		JuiceFX.hitstop(hit_hitstop)
+		JuiceFX.add_trauma(hit_shake)
+		JuiceFX.rumble(0.3, 0.2, 0.06)
+
+
+func _rebuild_arc() -> void:
+	var half_angle := deg_to_rad(arc_angle_deg) * 0.5
+	var steps := 16
+	var points := PackedVector2Array()
+	points.append(Vector2.ZERO)
+	for i in steps + 1:
+		var a := -half_angle + 2.0 * half_angle * float(i) / steps
+		points.append(Vector2.from_angle(a) * arc_radius)
+	points.append(Vector2.ZERO)
+	_arc.points = points
+
+
+func _flash_arc() -> void:
+	if _arc_tween:
+		_arc_tween.kill()
+	_arc.default_color = arc_swing_color
+	_arc.width = 6.0
+	_arc_tween = create_tween()
+	_arc_tween.tween_property(_arc, "default_color", _idle_color(), 0.15)
+	_arc_tween.parallel().tween_property(_arc, "width", 2.0, 0.15)
+
+
+func _idle_color() -> Color:
+	return arc_idle_color if show_arc_preview else Color(1, 1, 1, 0)

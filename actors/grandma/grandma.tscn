@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://actors/grandma/grandma.gd" id="1_script"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
+radius = 10.0
+
+[node name="Grandma" type="CharacterBody2D" groups=["player"]]
+collision_layer = 1
+collision_mask = 4
+motion_mode = 1
+script = ExtResource("1_script")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Body" type="Polygon2D" parent="Visual"]
+color = Color(0.56, 0.36, 0.66, 1)
+polygon = PackedVector2Array(-11, 0, 11, 0, 9, -30, -9, -30)
+
+[node name="Head" type="Polygon2D" parent="Visual"]
+color = Color(0.93, 0.93, 0.96, 1)
+polygon = PackedVector2Array(8, -38, 5.66, -32.34, 0, -30, -5.66, -32.34, -8, -38, -5.66, -43.66, 0, -46, 5.66, -43.66)
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_feet")
+
+[node name="AimPivot" type="Node2D" parent="."]
+
+[node name="ArcPreview" type="Line2D" parent="AimPivot"]
+width = 2.0
+default_color = Color(1, 1, 1, 0.18)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0

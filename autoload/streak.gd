@@ -12,6 +12,9 @@ signal burned
 @export var thresholds: PackedInt32Array = PackedInt32Array([8, 16, 32, 64, 128])
 ## true: 1-й уровень даёт поле, 2-й урон и т.д. false: наоборот.
 @export var first_bonus_is_area: bool = true
+## Потолок счётчика: последний порог × это. 1.25 → 160 при пороге 128.
+## Даёт на последнем уровне такой же запас, как на остальных.
+@export var cap_mult: float = 1.25
 
 @export_group("Бонусы за уровень")
 @export var area_radius_mult_per_step: float = 1.2
@@ -22,7 +25,7 @@ signal burned
 ## Сколько секунд без убийств до начала утечки.
 @export var decay_delay: float = 2.0
 ## Скорость утечки полосы, убийств в секунду.
-@export var drain_per_second: float = 6.0
+@export var drain_per_second: float = 3.0
 
 var value: float = 0.0
 var level: int = 0
@@ -56,7 +59,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _set_value(new_value: float) -> void:
-	value = new_value
+	value = clampf(new_value, 0.0, get_cap())
 	var new_level := _level_for(value)
 	if new_level != level:
 		var old_level := level
@@ -76,6 +79,10 @@ func _level_for(v: float) -> int:
 
 
 # --- Для HUD ---------------------------------------------------------------
+
+func get_cap() -> float:
+	return thresholds[-1] * cap_mult if thresholds.size() > 0 else 0.0
+
 
 func max_level() -> int:
 	return thresholds.size()

@@ -75,7 +75,7 @@ func _spawn_damage_number(amount: int, killed: bool) -> void:
 		return
 	var number := damage_number_scene.instantiate() as DamageNumber
 	get_parent().add_child(number)
-	number.global_position = global_position + Vector2(randf_range(-8.0, 8.0), -48.0)
+	number.global_position = global_position + Vector2(0.0, -48.0)
 	number.show_damage(amount, Streak.level, killed)
 
 

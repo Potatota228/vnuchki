@@ -5,7 +5,7 @@ extends CharacterBody2D
 signal attacked(direction: Vector2, hits: int, kills: int)
 
 @export_group("Движение")
-@export var move_speed: float = 230.0
+@export var move_speed: float = 160.0
 
 @export_group("Удар клюкой")
 ## Урон каждому зомби в дуге: свой случайный ролл, потом × множитель стрика.
@@ -37,7 +37,10 @@ signal attacked(direction: Vector2, hits: int, kills: int)
 ## На максимальном уровне стрика тряска сильнее в (1 + это) раз.
 @export var streak_shake_boost: float = 1.5
 ## На максимальном уровне стрика хитстоп длиннее в (1 + это) раз.
-@export var streak_hitstop_boost: float = 0.6
+## Осторожно: при частых ударах длинный хитстоп ощущается как фриз.
+@export var streak_hitstop_boost: float = 0.0
+## Потолок хитстопа за один удар, что бы ни насчитали формулы выше.
+@export var max_hitstop: float = 0.08
 
 @export_group("Отладка")
 @export var show_arc_preview: bool = true
@@ -132,11 +135,11 @@ func _play_juice(hits: int, kills: int) -> void:
 	var stop_mult := 1.0 + streak_hitstop_boost * intensity
 	if kills > 0:
 		var extra := mini(kills, max_juice_kills) - 1
-		JuiceFX.hitstop((kill_hitstop + kill_hitstop_per_extra * extra) * stop_mult)
+		JuiceFX.hitstop(minf((kill_hitstop + kill_hitstop_per_extra * extra) * stop_mult, max_hitstop))
 		JuiceFX.add_trauma((kill_shake + kill_shake_per_extra * extra) * shake_mult)
 		JuiceFX.rumble(0.4, minf(0.8 * shake_mult, 1.0), 0.12)
 	elif hits > 0:
-		JuiceFX.hitstop(hit_hitstop * stop_mult)
+		JuiceFX.hitstop(minf(hit_hitstop * stop_mult, max_hitstop))
 		JuiceFX.add_trauma(hit_shake * shake_mult)
 		JuiceFX.rumble(0.3, 0.2, 0.06)
 

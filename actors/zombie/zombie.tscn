@@ -1,13 +1,13 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b2fmbrsbdmkiu"]
 
-[ext_resource type="Script" path="res://actors/zombie/zombie.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://bos430g45iih0" path="res://actors/zombie/zombie.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://fx/splatter.tscn" id="2_splatter"]
 [ext_resource type="PackedScene" path="res://fx/damage_number.tscn" id="3_number"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
 radius = 9.0
 
-[node name="Zombie" type="CharacterBody2D" groups=["zombies"]]
+[node name="Zombie" type="CharacterBody2D" unique_id=619924008 groups=["zombies"]]
 collision_layer = 2
 collision_mask = 3
 motion_mode = 1
@@ -15,15 +15,15 @@ script = ExtResource("1_script")
 splatter_scene = ExtResource("2_splatter")
 damage_number_scene = ExtResource("3_number")
 
-[node name="Visual" type="Node2D" parent="."]
+[node name="Visual" type="Node2D" parent="." unique_id=862212823]
 
-[node name="Body" type="Polygon2D" parent="Visual"]
+[node name="Body" type="Polygon2D" parent="Visual" unique_id=1057833789]
 color = Color(0.42, 0.52, 0.33, 1)
 polygon = PackedVector2Array(-10, 0, 10, 0, 9, -32, -9, -32)
 
-[node name="Head" type="Polygon2D" parent="Visual"]
+[node name="Head" type="Polygon2D" parent="Visual" unique_id=42446527]
 color = Color(0.6, 0.7, 0.4, 1)
 polygon = PackedVector2Array(7, -38, 4.95, -33.05, 0, -31, -4.95, -33.05, -7, -38, -4.95, -42.95, 0, -45, 4.95, -42.95)
 
-[node name="Collision" type="CollisionShape2D" parent="."]
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=1092417502]
 shape = SubResource("CircleShape2D_feet")

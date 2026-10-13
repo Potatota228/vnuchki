@@ -160,9 +160,13 @@ func _update_voices(delta: float) -> void:
 	_voice_timer = lerpf(voice_interval_max, voice_interval_min, _crowd_factor()) * randf_range(0.7, 1.3)
 	if _voices.size() >= max_zombie_voices:
 		return
-	var zombie: Zombie = _onscreen.pick_random()
-	if is_instance_valid(zombie) and zombie.is_alive():
-		_spawn_voice(zombie)
+	# Список обновляется раз в 0.2 с — за это время часть зомби могла умереть.
+	# Отфильтровываем до присваивания в типизированную переменную, иначе ошибка.
+	var alive := _onscreen.filter(func(z): return is_instance_valid(z) and z.is_alive())
+	if alive.is_empty():
+		return
+	var zombie: Zombie = alive.pick_random()
+	_spawn_voice(zombie)
 
 
 func _spawn_voice(zombie: Zombie) -> void:

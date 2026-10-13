@@ -1,7 +1,10 @@
 extends Node
-## JuiceFX (автозагрузка): хитстоп, тряска камеры, вибрация геймпада.
+## JuiceFX (автозагрузка): хитстоп, тряска камеры, вибрация геймпада, вспышка урона.
 ## Живёт в реальном времени (PROCESS_MODE_ALWAYS + свой таймер),
 ## поэтому сама не замирает во время хитстопа.
+
+## Красная вспышка по краям экрана. Слушает ui/damage_flash.
+signal damage_flashed(strength: float)
 
 @export_group("Тряска камеры")
 @export var max_shake_offset: Vector2 = Vector2(18.0, 14.0)
@@ -46,6 +49,11 @@ func hitstop(duration: float) -> void:
 	var end_msec := Time.get_ticks_msec() + int(duration * 1000.0)
 	_hitstop_end_msec = maxi(_hitstop_end_msec, end_msec)
 	Engine.time_scale = hitstop_time_scale
+
+
+## Вспышка урона (укус). strength 0..1.
+func damage_flash(strength: float = 1.0) -> void:
+	damage_flashed.emit(strength)
 
 
 ## Вибрация всех подключённых геймпадов. Без геймпада ничего не делает.

@@ -1,23 +1,16 @@
 extends CanvasLayer
-## HUD стрика: плашки уровней, полоса до следующего уровня, красная виньетка.
-
-@export_group("Виньетка")
-@export var max_vignette: float = 0.85 ## интенсивность на максимальном уровне
-@export var vignette_lerp_speed: float = 4.0
-@export var max_pulse: float = 0.35 ## пульсация на максимальном уровне
+## HUD стрика: плашки уровней и полоса до следующего уровня.
+## Визуал «разгона» мира — в ui/world_grade.
 
 @export_group("Цвета")
 @export var pip_off_color: Color = Color(1, 1, 1, 0.25)
 @export var pip_area_color: Color = Color(0.55, 0.85, 1.0)
 @export var pip_damage_color: Color = Color(1.0, 0.55, 0.3)
 @export var bar_low_color: Color = Color(1.0, 0.9, 0.5)
-@export var bar_high_color: Color = Color(0.9, 0.1, 0.1)
+@export var bar_high_color: Color = Color(1.0, 0.5, 0.05) ## не красный: красный = урон
 
 var _pips: Array[Label] = []
 var _bar_fill := StyleBoxFlat.new()
-var _vignette_value: float = 0.0
-
-@onready var _vignette: ColorRect = $Vignette
 @onready var _info: Label = $Panel/Info
 @onready var _pips_box: HBoxContainer = $Panel/Pips
 @onready var _bar: ProgressBar = $Panel/Bar
@@ -36,14 +29,6 @@ func _ready() -> void:
 		_pips.append(pip)
 	Streak.streak_changed.connect(_on_streak_changed)
 	_on_streak_changed(Streak.value, Streak.level)
-
-
-func _process(delta: float) -> void:
-	var target := Streak.get_intensity() * max_vignette
-	_vignette_value = lerpf(_vignette_value, target, minf(vignette_lerp_speed * delta, 1.0))
-	var mat := _vignette.material as ShaderMaterial
-	mat.set_shader_parameter("intensity", _vignette_value)
-	mat.set_shader_parameter("pulse_amount", max_pulse * Streak.get_intensity())
 
 
 func _on_streak_changed(value: float, level: int) -> void:

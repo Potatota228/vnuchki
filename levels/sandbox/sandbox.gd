@@ -1,6 +1,6 @@
 extends Node2D
 ## Тестовая арена: толпа зомби вокруг бабки, счётчик FPS.
-## [1] +50 зомби, [2] +150 зомби, [R] убрать всех и сбросить стрик, [B] «укус» (сжечь стрик).
+## [1] +50 зомби, [2] +150 зомби, [R] убрать всех и сбросить стрик, [B] «укус» (сжечь стрик + вспышка).
 
 @export var zombie_scene: PackedScene
 @export var start_count: int = 50
@@ -59,3 +59,5 @@ func _unhandled_input(event: InputEvent) -> void:
 			Streak.reset()
 		KEY_B:
 			Streak.burn()
+			JuiceFX.damage_flash()
+			JuiceFX.add_trauma(0.4)

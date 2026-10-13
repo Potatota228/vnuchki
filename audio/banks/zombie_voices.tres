@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="SoundBank" format=3]
+[gd_resource type="Resource" script_class="SoundBank" format=3 uid="uid://jeui0hi3848u"]
 
-[ext_resource type="Script" path="res://audio/sound_bank.gd" id="1_bank"]
-[ext_resource type="AudioStream" path="res://sounds/zombie_1.mp3" id="2_z1"]
-[ext_resource type="AudioStream" path="res://sounds/zombie_2.mp3" id="3_z2"]
-[ext_resource type="AudioStream" path="res://sounds/zombie_3.mp3" id="4_z3"]
+[ext_resource type="Script" uid="uid://vsxyesbfc5j3" path="res://audio/sound_bank.gd" id="1_bank"]
+[ext_resource type="AudioStream" uid="uid://q8fls2y7fj8r" path="res://sounds/zombie_1.mp3" id="2_z1"]
+[ext_resource type="AudioStream" uid="uid://b1iw6ac4k5x07" path="res://sounds/zombie_2.mp3" id="3_z2"]
+[ext_resource type="AudioStream" uid="uid://y7qrjg6hfavs" path="res://sounds/zombie_3.mp3" id="4_z3"]
 
 [resource]
 script = ExtResource("1_bank")

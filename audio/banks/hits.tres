@@ -1,17 +1,17 @@
-[gd_resource type="Resource" script_class="SoundBank" format=3]
+[gd_resource type="Resource" script_class="SoundBank" format=3 uid="uid://cb7hwpyx2dfc0"]
 
-[ext_resource type="Script" path="res://audio/sound_bank.gd" id="1_bank"]
-[ext_resource type="AudioStream" path="res://sounds/hit_1.mp3" id="s0"]
-[ext_resource type="AudioStream" path="res://sounds/hit_2.mp3" id="s1"]
-[ext_resource type="AudioStream" path="res://sounds/hit_3.mp3" id="s2"]
-[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Weapons/Machete/machete_slash_flesh_attack_01.wav" id="s3"]
-[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Weapons/Machete/machete_slash_flesh_attack_02.wav" id="s4"]
-[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Weapons/Machete/machete_slash_flesh_attack_03.wav" id="s5"]
-[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Weapons/Machete/machete_slash_flesh_attack_04.wav" id="s6"]
-[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Weapons/Machete/machete_stab_flesh_attack_01.wav" id="s7"]
-[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Weapons/Machete/machete_stab_flesh_attack_02.wav" id="s8"]
-[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Weapons/Machete/machete_stab_flesh_attack_03.wav" id="s9"]
-[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Weapons/Machete/machete_stab_flesh_attack_04.wav" id="s10"]
+[ext_resource type="Script" uid="uid://vsxyesbfc5j3" path="res://audio/sound_bank.gd" id="1_bank"]
+[ext_resource type="AudioStream" uid="uid://ds3t54nversiv" path="res://sounds/hit_1.mp3" id="s0"]
+[ext_resource type="AudioStream" uid="uid://dr0kbsuam21o0" path="res://sounds/hit_2.mp3" id="s1"]
+[ext_resource type="AudioStream" uid="uid://c4itc2exr4fqa" path="res://sounds/hit_3.mp3" id="s2"]
+[ext_resource type="AudioStream" uid="uid://ctkcfdwqjxwmp" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Weapons/Machete/machete_slash_flesh_attack_01.wav" id="s3"]
+[ext_resource type="AudioStream" uid="uid://ds71n6057ljqj" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Weapons/Machete/machete_slash_flesh_attack_02.wav" id="s4"]
+[ext_resource type="AudioStream" uid="uid://8gtbsrocyaav" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Weapons/Machete/machete_slash_flesh_attack_03.wav" id="s5"]
+[ext_resource type="AudioStream" uid="uid://c8ac46pnwseby" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Weapons/Machete/machete_slash_flesh_attack_04.wav" id="s6"]
+[ext_resource type="AudioStream" uid="uid://bra25mqm6a38c" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Weapons/Machete/machete_stab_flesh_attack_01.wav" id="s7"]
+[ext_resource type="AudioStream" uid="uid://daf86o8rtxycd" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Weapons/Machete/machete_stab_flesh_attack_02.wav" id="s8"]
+[ext_resource type="AudioStream" uid="uid://csrvyc3axdr3k" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Weapons/Machete/machete_stab_flesh_attack_03.wav" id="s9"]
+[ext_resource type="AudioStream" uid="uid://bj7lgu5m0yddt" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Weapons/Machete/machete_stab_flesh_attack_04.wav" id="s10"]
 
 [resource]
 script = ExtResource("1_bank")
@@ -20,4 +20,3 @@ gains_db = PackedFloat32Array(-0.4, 5, 1, -7, -8.4, -6.5, -5.4, -9.8, -7.1, -8.9
 volume_db = -2
 pitch_min = 0.88
 pitch_max = 1.12
-bus = &"SFX"

@@ -1,4 +1,4 @@
-[gd_resource type="AudioBusLayout" format=3]
+[gd_resource type="AudioBusLayout" format=3 uid="uid://cxdf7v20jxtg8"]
 
 [resource]
 bus/1/name = &"SFX"

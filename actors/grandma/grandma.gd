@@ -72,6 +72,7 @@ var _arc_tween: Tween
 var hp: int
 var _invuln_left: float = 0.0
 var _dead: bool = false
+var _busy: bool = false ## занята делом (открывает калитку): не ходит и не бьёт
 
 @onready var _aim_pivot: Node2D = $AimPivot
 @onready var _arc: Line2D = $AimPivot/ArcPreview
@@ -97,7 +98,7 @@ func _physics_process(delta: float) -> void:
 	if _dead:
 		return
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	velocity = input * move_speed
+	velocity = Vector2.ZERO if _busy else input * move_speed
 	move_and_slide()
 
 	var aim := get_aim_direction()
@@ -105,6 +106,8 @@ func _physics_process(delta: float) -> void:
 
 	_cooldown_left = maxf(_cooldown_left - delta, 0.0)
 	_buffer_left = maxf(_buffer_left - delta, 0.0)
+	if _busy:
+		_buffer_left = 0.0
 	if _buffer_left > 0.0 and _cooldown_left <= 0.0:
 		_buffer_left = 0.0
 		_cooldown_left = attack_cooldown
@@ -119,6 +122,15 @@ func _physics_process(delta: float) -> void:
 
 func is_dead() -> bool:
 	return _dead
+
+
+## Бабка занята (открывает калитку и т.п.): стоит и не бьёт.
+func set_busy(value: bool) -> void:
+	_busy = value
+
+
+func is_busy() -> bool:
+	return _busy
 
 
 ## Укус: −1 HP, стрик сгорает, вспышка, звук, толпу рядом отбрасывает.

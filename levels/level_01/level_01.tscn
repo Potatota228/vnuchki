@@ -1,0 +1,145 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/level_01/level.gd" id="1_level"]
+[ext_resource type="Script" path="res://levels/sandbox/iso_grid.gd" id="2_grid"]
+[ext_resource type="Script" path="res://world/road.gd" id="3_road"]
+[ext_resource type="PackedScene" path="res://world/gate.tscn" id="4_gate"]
+[ext_resource type="PackedScene" path="res://actors/grandma/grandma.tscn" id="5_grandma"]
+[ext_resource type="Script" path="res://levels/zombie_spawner.gd" id="6_spawner"]
+[ext_resource type="PackedScene" path="res://actors/zombie/zombie.tscn" id="7_zombie"]
+[ext_resource type="PackedScene" path="res://ui/world_grade.tscn" id="8_grade"]
+[ext_resource type="PackedScene" path="res://ui/damage_flash.tscn" id="9_flash"]
+[ext_resource type="PackedScene" path="res://ui/streak_hud.tscn" id="10_streak"]
+[ext_resource type="PackedScene" path="res://ui/hp_hud.tscn" id="11_hp"]
+[ext_resource type="PackedScene" path="res://ui/end_screen.tscn" id="12_end"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_house"]
+radius = 130.0
+
+[node name="Level01" type="Node2D"]
+script = ExtResource("1_level")
+
+[node name="Floor" type="Node2D" parent="."]
+position = Vector2(3000, -300)
+script = ExtResource("2_grid")
+half_extent = 70
+decor_count = 1400
+
+[node name="Road" type="Node2D" parent="." groups=["road"]]
+script = ExtResource("3_road")
+
+[node name="Centerline" type="Line2D" parent="Road"]
+points = PackedVector2Array(0.0, 0.0, 1431.1, -715.5, 3041.1, 89.4, 4651.0, -715.5, 5992.7, -44.7)
+width = 6.0
+default_color = Color(1, 1, 0.4, 0.8)
+
+[node name="Spawner" type="Node" parent="." groups=["spawner"]]
+script = ExtResource("6_spawner")
+zombie_scene = ExtResource("7_zombie")
+entities_path = NodePath("../Entities")
+
+[node name="Gates" type="Node2D" parent="."]
+
+[node name="Gate1" parent="Gates" instance=ExtResource("4_gate")]
+position = Vector2(805.0, -402.5)
+rotation = 1.1071
+crowd_size = 30
+reinforcement_size = 8
+
+[node name="Gate2" parent="Gates" instance=ExtResource("4_gate")]
+position = Vector2(1878.3, -491.9)
+rotation = 2.0344
+crowd_size = 40
+reinforcement_size = 10
+
+[node name="Gate3" parent="Gates" instance=ExtResource("4_gate")]
+position = Vector2(2593.8, -134.2)
+rotation = 2.0344
+crowd_size = 50
+reinforcement_size = 12
+
+[node name="Gate4" parent="Gates" instance=ExtResource("4_gate")]
+position = Vector2(3488.3, -134.2)
+rotation = 1.1071
+crowd_size = 60
+reinforcement_size = 14
+
+[node name="Gate5" parent="Gates" instance=ExtResource("4_gate")]
+position = Vector2(4203.8, -491.9)
+rotation = 1.1071
+crowd_size = 70
+reinforcement_size = 16
+
+[node name="Gate6" parent="Gates" instance=ExtResource("4_gate")]
+position = Vector2(5277.1, -402.5)
+rotation = 2.0344
+crowd_size = 90
+reinforcement_size = 20
+
+[node name="House" type="Area2D" parent="."]
+position = Vector2(6144.7, 31.3)
+collision_layer = 0
+collision_mask = 1
+
+[node name="Shape" type="CollisionShape2D" parent="House"]
+shape = SubResource("CircleShape2D_house")
+
+[node name="Walls" type="Polygon2D" parent="House"]
+color = Color(0.62, 0.52, 0.42, 1)
+polygon = PackedVector2Array(-100, 0, 0, 50, 100, 0, 100, -90, 0, -40, -100, -90)
+
+[node name="Roof" type="Polygon2D" parent="House"]
+color = Color(0.48, 0.2, 0.17, 1)
+polygon = PackedVector2Array(-115, -82, 0, -30, 115, -82, 0, -175)
+
+[node name="Door" type="Polygon2D" parent="House"]
+color = Color(0.25, 0.15, 0.1, 1)
+polygon = PackedVector2Array(-50, 25, -20, 39, -20, -14, -50, -28)
+
+[node name="Entities" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Grandma" parent="Entities" instance=ExtResource("5_grandma")]
+position = Vector2(134.2, -67.1)
+
+[node name="WorldGrade" parent="." instance=ExtResource("8_grade")]
+
+[node name="DamageFlash" parent="." instance=ExtResource("9_flash")]
+
+[node name="StreakHUD" parent="." instance=ExtResource("10_streak")]
+
+[node name="HpHUD" parent="." instance=ExtResource("11_hp")]
+
+[node name="LevelHUD" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="GateLabel" type="Label" parent="LevelHUD"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -160.0
+offset_top = 14.0
+offset_right = 160.0
+offset_bottom = 46.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 24
+text = "Калитки: 0 / 6"
+horizontal_alignment = 1
+
+[node name="DebugLabel" type="Label" parent="LevelHUD"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -30.0
+offset_right = 700.0
+offset_bottom = -8.0
+grow_vertical = 0
+mouse_filter = 2
+modulate = Color(1, 1, 1, 0.6)
+theme_override_font_sizes/font_size = 13
+
+[node name="EndScreen" parent="." instance=ExtResource("12_end")]

@@ -1,6 +1,8 @@
 class_name Zombie
 extends CharacterBody2D
 ## Обычный зомби: идёт прямо на бабку, получает урон через hit().
+## Может быть «бродягой»: шатается рядом с местом появления, пока не заметит бабку,
+## и тогда поднимает всю свою группу.
 
 signal died(zombie: Zombie)
 
@@ -14,6 +16,15 @@ signal died(zombie: Zombie)
 ## Разброс скорости: 0.35 = каждый зомби получает от 65% до 135% base_speed.
 @export_range(0.0, 0.9) var speed_variance: float = 0.35
 
+@export_group("Бродяга")
+## С какого расстояния бродяга замечает бабку.
+@export var aggro_radius: float = 250.0
+@export var wander_speed_mult: float = 0.35
+@export var wander_turn_min: float = 1.2
+@export var wander_turn_max: float = 3.0
+## Дальше этого от точки появления бродяга не уходит.
+@export var wander_leash: float = 160.0
+
 @export_group("Реакция на удар")
 @export var knockback_force: float = 260.0
 @export var knockback_friction: float = 1400.0
@@ -25,6 +36,13 @@ var hp: int
 var speed: float
 var target: Node2D
 
+enum Mode { CHASE, WANDER }
+
+var mode: Mode = Mode.CHASE
+var _pack: Array = []
+var _home: Vector2
+var _wander_dir: Vector2 = Vector2.ZERO
+var _wander_timer: float = 0.0
 var _alive: bool = true
 var _knockback: Vector2 = Vector2.ZERO
 var _react_tween: Tween
@@ -42,9 +60,45 @@ func is_alive() -> bool:
 	return _alive
 
 
+## Сделать зомби бродягой. pack — общий массив всей группы (поднимаются вместе).
+func start_wandering(pack: Array) -> void:
+	mode = Mode.WANDER
+	_pack = pack
+	_home = global_position
+	_wander_timer = 0.0
+
+
+## Заметил бабку (или его ударили): бежит сам и поднимает всю группу.
+func alert() -> void:
+	if mode != Mode.WANDER:
+		return
+	mode = Mode.CHASE
+	for other in _pack:
+		if is_instance_valid(other) and other != self:
+			(other as Zombie).alert()
+
+
+func _wander_velocity(delta: float) -> Vector2:
+	if is_instance_valid(target) and global_position.distance_squared_to(target.global_position) <= aggro_radius * aggro_radius:
+		alert()
+		return Vector2.ZERO
+	_wander_timer -= delta
+	if _wander_timer <= 0.0:
+		_wander_timer = randf_range(wander_turn_min, wander_turn_max)
+		if global_position.distance_to(_home) > wander_leash:
+			_wander_dir = (_home - global_position).normalized()
+		elif randf() < 0.3:
+			_wander_dir = Vector2.ZERO # постоять
+		else:
+			_wander_dir = Vector2.from_angle(randf() * TAU)
+	return _wander_dir * speed * wander_speed_mult
+
+
 func _physics_process(delta: float) -> void:
 	var desired := Vector2.ZERO
-	if is_instance_valid(target):
+	if mode == Mode.WANDER:
+		desired = _wander_velocity(delta)
+	elif is_instance_valid(target):
 		var to_target := target.global_position - global_position
 		if to_target.length_squared() > 16.0:
 			desired = to_target.normalized() * speed
@@ -64,6 +118,7 @@ func hit(damage: int, from_pos: Vector2) -> bool:
 	if not _alive:
 		return false
 	hp -= damage
+	alert()
 	var dir := (global_position - from_pos).normalized()
 	if dir == Vector2.ZERO:
 		dir = Vector2.from_angle(randf() * TAU)

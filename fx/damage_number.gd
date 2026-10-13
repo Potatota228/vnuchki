@@ -12,14 +12,14 @@ extends Node2D
 @export var font_size_per_level: int = 4
 @export var kill_font_bonus: int = 6 ## добивающий удар крупнее
 @export var pop_scale: float = 1.7
-## Цвет по уровню стрика (0..5).
+## Цвет по уровню стрика (0..5). Без красного: красный = урон по бабке.
 @export var level_colors: Array[Color] = [
 	Color(1, 1, 1),
-	Color(1, 0.95, 0.6),
-	Color(1, 0.8, 0.3),
-	Color(1, 0.6, 0.2),
-	Color(1, 0.35, 0.15),
-	Color(1, 0.15, 0.1),
+	Color(1, 0.97, 0.7),
+	Color(1, 0.92, 0.45),
+	Color(1, 0.82, 0.25),
+	Color(1, 0.68, 0.15),
+	Color(1, 0.55, 0.05),
 ]
 
 @onready var _label: Label = $Label

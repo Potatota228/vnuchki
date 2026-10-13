@@ -25,7 +25,7 @@ signal burned
 ## Сколько секунд без убийств до начала утечки.
 @export var decay_delay: float = 2.0
 ## Скорость утечки полосы, убийств в секунду.
-@export var drain_per_second: float = 3.0
+@export var drain_per_second: float = 6.0
 
 var value: float = 0.0
 var level: int = 0

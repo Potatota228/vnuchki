@@ -60,4 +60,5 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_B:
 			Streak.burn()
 			JuiceFX.damage_flash()
+			Sfx.play_bite()
 			JuiceFX.add_trauma(0.4)

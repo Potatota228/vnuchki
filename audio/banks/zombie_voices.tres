@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SoundBank" format=3]
+
+[ext_resource type="Script" path="res://audio/sound_bank.gd" id="1_bank"]
+[ext_resource type="AudioStream" path="res://sounds/zombie_1.mp3" id="2_z1"]
+[ext_resource type="AudioStream" path="res://sounds/zombie_2.mp3" id="3_z2"]
+[ext_resource type="AudioStream" path="res://sounds/zombie_3.mp3" id="4_z3"]
+
+[resource]
+script = ExtResource("1_bank")
+streams = Array[AudioStream]([ExtResource("2_z1"), ExtResource("3_z2"), ExtResource("4_z3")])
+gains_db = PackedFloat32Array(0, -12, 3)
+volume_db = -4.0
+pitch_min = 0.8
+pitch_max = 1.15
+bus = &"Zombies"

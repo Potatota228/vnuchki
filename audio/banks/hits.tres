@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SoundBank" format=3]
+
+[ext_resource type="Script" path="res://audio/sound_bank.gd" id="1_bank"]
+[ext_resource type="AudioStream" path="res://sounds/hit_1.mp3" id="2_h1"]
+[ext_resource type="AudioStream" path="res://sounds/hit_2.mp3" id="3_h2"]
+[ext_resource type="AudioStream" path="res://sounds/hit_3.mp3" id="4_h3"]
+
+[resource]
+script = ExtResource("1_bank")
+streams = Array[AudioStream]([ExtResource("2_h1"), ExtResource("3_h2"), ExtResource("4_h3")])
+gains_db = PackedFloat32Array(0, 5, 1)
+volume_db = -2.0
+pitch_min = 0.88
+pitch_max = 1.12
+bus = &"SFX"

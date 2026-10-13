@@ -126,6 +126,7 @@ func _attack(dir: Vector2) -> void:
 
 	_flash_arc()
 	_play_juice(hits, kills)
+	Sfx.play_hit(hits, kills)
 	attacked.emit(dir, hits, kills)
 
 

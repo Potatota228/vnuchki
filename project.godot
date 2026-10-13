@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 JuiceFX="*res://autoload/juice_fx.gd"
 Streak="*res://autoload/streak.gd"
+Sfx="*res://audio/sfx.tscn"
 
 [display]
 

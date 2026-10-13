@@ -9,7 +9,7 @@
 script = ExtResource("1_bank")
 streams = Array[AudioStream]([ExtResource("2_z1"), ExtResource("3_z2"), ExtResource("4_z3")])
 gains_db = PackedFloat32Array(0, -12, 3)
-volume_db = -4.0
+volume_db = 4.0
 pitch_min = 0.8
 pitch_max = 1.15
 bus = &"Zombies"

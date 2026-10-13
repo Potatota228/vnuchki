@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://kgx4hjvhh1nx"
+path="res://.godot/imported/zombie_massacre_vocal_impact_pain_hurt_28.wav-4502d60ccdfc1ceea03b4fa3b5ef94d0.sample"
+
+[deps]
+
+source_file="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Vocal/Impact Pain Hurt/zombie_massacre_vocal_impact_pain_hurt_28.wav"
+dest_files=["res://.godot/imported/zombie_massacre_vocal_impact_pain_hurt_28.wav-4502d60ccdfc1ceea03b4fa3b5ef94d0.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

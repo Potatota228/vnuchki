@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SoundBank" format=3]
+
+[ext_resource type="Script" path="res://audio/sound_bank.gd" id="1_bank"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Weapons/Machete/machete_swing_01.wav" id="s0"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Weapons/Machete/machete_swing_02.wav" id="s1"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Weapons/Machete/machete_swing_03.wav" id="s2"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Weapons/Machete/machete_swing_04.wav" id="s3"]
+
+[resource]
+script = ExtResource("1_bank")
+streams = Array[AudioStream]([ExtResource("s0"), ExtResource("s1"), ExtResource("s2"), ExtResource("s3")])
+gains_db = PackedFloat32Array(0, 0, 0, 0)
+volume_db = -9
+pitch_min = 0.85
+pitch_max = 1.2
+bus = &"SFX"

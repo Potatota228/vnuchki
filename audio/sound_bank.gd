@@ -12,6 +12,11 @@ extends Resource
 @export var bus: StringName = &"SFX"
 ## Не играть один и тот же файл два раза подряд.
 @export var avoid_repeat: bool = true
+## Нарезка: если > 0, играется кусок такой длины (сек) из случайного места файла,
+## с затуханием в конце. Для длинных файлов (хлюпанье, рёв). 0 = файл целиком.
+@export var slice_min: float = 0.0
+@export var slice_max: float = 0.0
+@export var slice_fade: float = 0.15
 
 var _last: int = -1
 
@@ -30,6 +35,14 @@ func pick_index() -> int:
 
 func get_gain(i: int) -> float:
 	return gains_db[i] if i >= 0 and i < gains_db.size() else 0.0
+
+
+func is_sliced() -> bool:
+	return slice_max > 0.0
+
+
+func random_slice() -> float:
+	return randf_range(slice_min, maxf(slice_min, slice_max))
 
 
 func random_pitch() -> float:

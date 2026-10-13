@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bu6thixs23iw0"
+path="res://.godot/imported/zombie_massacre_head_smash_03.wav-89e84558b4119011dcf1b80f71ad9f3d.sample"
+
+[deps]
+
+source_file="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Head Smash/No Whooshes/zombie_massacre_head_smash_03.wav"
+dest_files=["res://.godot/imported/zombie_massacre_head_smash_03.wav-89e84558b4119011dcf1b80f71ad9f3d.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

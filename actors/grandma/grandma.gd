@@ -145,6 +145,7 @@ func take_bite(from_pos: Vector2) -> void:
 	JuiceFX.hitstop(bite_hitstop)
 	JuiceFX.rumble(1.0, 1.0, 0.25)
 	Sfx.play_bite()
+	Sfx.play_zombie_attack(from_pos)
 	_push_zombies_away()
 	hp_changed.emit(hp, max_hp)
 	bitten.emit()
@@ -227,6 +228,7 @@ func _attack(dir: Vector2) -> void:
 	var damage_mult := Streak.get_damage_mult()
 	var hits := 0
 	var kills := 0
+	var hurt_pos: Variant = null ## где стоит первый раненый (не убитый) — он вскрикнет
 	for node in get_tree().get_nodes_in_group("zombies"):
 		var zombie := node as Zombie
 		if zombie == null or not zombie.is_alive():
@@ -242,10 +244,15 @@ func _attack(dir: Vector2) -> void:
 		var damage := roundi(randi_range(damage_min, damage_max) * damage_mult)
 		if zombie.hit(damage, global_position):
 			kills += 1
+		elif hurt_pos == null:
+			hurt_pos = zombie.global_position
 
 	_flash_arc()
 	_play_juice(hits, kills)
+	Sfx.play_swing()
 	Sfx.play_hit(hits, kills)
+	if hurt_pos != null:
+		Sfx.play_zombie_hurt(hurt_pos)
 	attacked.emit(dir, hits, kills)
 
 

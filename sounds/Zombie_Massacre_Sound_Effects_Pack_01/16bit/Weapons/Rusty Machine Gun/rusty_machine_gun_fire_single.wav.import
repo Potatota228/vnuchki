@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://df68xxrspuqy8"
+path="res://.godot/imported/rusty_machine_gun_fire_single.wav-54725e58c08cf11251516279bbe876bf.sample"
+
+[deps]
+
+source_file="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Weapons/Rusty Machine Gun/rusty_machine_gun_fire_single.wav"
+dest_files=["res://.godot/imported/rusty_machine_gun_fire_single.wav-54725e58c08cf11251516279bbe876bf.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

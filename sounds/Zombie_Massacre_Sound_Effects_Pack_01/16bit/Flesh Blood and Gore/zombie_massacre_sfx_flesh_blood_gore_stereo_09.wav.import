@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://comfy2scigciq"
+path="res://.godot/imported/zombie_massacre_sfx_flesh_blood_gore_stereo_09.wav-5e458be84148143dfe210a5160d2a421.sample"
+
+[deps]
+
+source_file="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Flesh Blood and Gore/zombie_massacre_sfx_flesh_blood_gore_stereo_09.wav"
+dest_files=["res://.godot/imported/zombie_massacre_sfx_flesh_blood_gore_stereo_09.wav-5e458be84148143dfe210a5160d2a421.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

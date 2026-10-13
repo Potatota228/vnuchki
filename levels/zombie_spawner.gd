@@ -52,6 +52,7 @@ func _find_refs() -> void:
 ## Выпустить толпу из count зомби (потоком, за экраном).
 func spawn_crowd(count: int) -> void:
 	_pending += count
+	Sfx.play_crowd_roar(count)
 
 
 func _process(delta: float) -> void:

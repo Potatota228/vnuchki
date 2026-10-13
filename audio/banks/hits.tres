@@ -1,15 +1,23 @@
 [gd_resource type="Resource" script_class="SoundBank" format=3]
 
 [ext_resource type="Script" path="res://audio/sound_bank.gd" id="1_bank"]
-[ext_resource type="AudioStream" path="res://sounds/hit_1.mp3" id="2_h1"]
-[ext_resource type="AudioStream" path="res://sounds/hit_2.mp3" id="3_h2"]
-[ext_resource type="AudioStream" path="res://sounds/hit_3.mp3" id="4_h3"]
+[ext_resource type="AudioStream" path="res://sounds/hit_1.mp3" id="s0"]
+[ext_resource type="AudioStream" path="res://sounds/hit_2.mp3" id="s1"]
+[ext_resource type="AudioStream" path="res://sounds/hit_3.mp3" id="s2"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Weapons/Machete/machete_slash_flesh_attack_01.wav" id="s3"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Weapons/Machete/machete_slash_flesh_attack_02.wav" id="s4"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Weapons/Machete/machete_slash_flesh_attack_03.wav" id="s5"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Weapons/Machete/machete_slash_flesh_attack_04.wav" id="s6"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Weapons/Machete/machete_stab_flesh_attack_01.wav" id="s7"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Weapons/Machete/machete_stab_flesh_attack_02.wav" id="s8"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Weapons/Machete/machete_stab_flesh_attack_03.wav" id="s9"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Weapons/Machete/machete_stab_flesh_attack_04.wav" id="s10"]
 
 [resource]
 script = ExtResource("1_bank")
-streams = Array[AudioStream]([ExtResource("2_h1"), ExtResource("3_h2"), ExtResource("4_h3")])
-gains_db = PackedFloat32Array(0, 5, 1)
-volume_db = -2.0
+streams = Array[AudioStream]([ExtResource("s0"), ExtResource("s1"), ExtResource("s2"), ExtResource("s3"), ExtResource("s4"), ExtResource("s5"), ExtResource("s6"), ExtResource("s7"), ExtResource("s8"), ExtResource("s9"), ExtResource("s10")])
+gains_db = PackedFloat32Array(-0.4, 5, 1, -7, -8.4, -6.5, -5.4, -9.8, -7.1, -8.9, -6)
+volume_db = -2
 pitch_min = 0.88
 pitch_max = 1.12
 bus = &"SFX"

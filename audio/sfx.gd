@@ -1,6 +1,9 @@
 extends Node
 ## Sfx (автозагрузка-сцена audio/sfx.tscn): все звуки игры.
+## - взмах: свист клюки на каждый удар, даже мимо;
 ## - удары: пул обычных плееров, ограничение слоёв на взмах, питч растёт со стриком;
+##   убийство — тяжёлый хруст + кусок «хлюпа»;
+## - вокал зомби (позиционно): вскрик от боли, атака/укус, «заметили», рёв толпы;
 ## - голоса зомби: случайные зомби в кадре рычат позиционно, кусками из файлов;
 ## - фоновый гул: петли, только когда в кадре есть зомби.
 
@@ -8,6 +11,22 @@ extends Node
 @export var hit_bank: SoundBank
 @export var bite_bank: SoundBank
 @export var zombie_bank: SoundBank
+@export var swing_bank: SoundBank
+@export var kill_bank: SoundBank
+@export var gore_bank: SoundBank
+@export var zombie_hurt_bank: SoundBank
+@export var zombie_attack_bank: SoundBank
+@export var zombie_alert_bank: SoundBank
+@export var crowd_roar_bank: SoundBank
+
+@export_group("Вокал зомби")
+## Шанс, что раненый (не убитый) зомби вскрикнет. Не больше одного вскрика за взмах.
+@export_range(0.0, 1.0) var hurt_chance: float = 0.7
+## Один и тот же вид вокала не чаще, чем раз в N секунд — чтобы толпа не превращалась в кашу.
+@export var vocal_min_interval: float = 0.25
+@export var vocal_max_distance: float = 1100.0
+## Толпа меньше этого не ревёт при появлении.
+@export var crowd_roar_min_size: int = 15
 
 @export_group("Удары")
 ## Сколько звуков удара максимум за один взмах, сколько бы зомби ни задело.
@@ -19,7 +38,7 @@ extends Node
 @export var streak_pitch_per_level: float = 0.04 ## +4% питча за уровень стрика
 @export var kill_pitch_mult: float = 0.8 ## убийство звучит ниже…
 @export var kill_volume_db: float = 3.0 ## …и громче
-@export var pool_size: int = 10
+@export var pool_size: int = 24
 
 @export_group("Голоса зомби")
 @export var max_zombie_voices: int = 5
@@ -33,8 +52,8 @@ extends Node
 
 @export_group("Фоновый гул")
 @export var ambient_enabled: bool = true
-@export var ambient_volume_db_min: float = -28.0 ## один зомби в кадре
-@export var ambient_volume_db_max: float = -16.0 ## толпа
+@export var ambient_volume_db_min: float = -20.0 ## один зомби в кадре
+@export var ambient_volume_db_max: float = -8.0 ## толпа
 @export var ambient_fade_speed: float = 2.0
 
 var _pool: Array[AudioStreamPlayer] = []
@@ -45,6 +64,8 @@ var _onscreen: Array[Zombie] = []
 var _scan_timer: float = 0.0
 var _voice_timer: float = 1.0
 var _voices: Array[AudioStreamPlayer2D] = []
+var _pool_tweens: Dictionary = {} ## плеер пула → твин затухания нарезки
+var _last_vocal_time: Dictionary = {} ## банк → время последнего проигрывания
 
 
 func _ready() -> void:
@@ -57,7 +78,13 @@ func _ready() -> void:
 
 # --- Публичное API ---------------------------------------------------------
 
-## Звук взмаха клюкой: hits — сколько задето, kills — сколько убито.
+## Свист клюки — на каждый взмах, даже мимо.
+func play_swing() -> void:
+	if swing_bank:
+		_play_from_bank(swing_bank, 1.0, 0.0, 0.0)
+
+
+## Звук попадания: hits — сколько задето, kills — сколько убито.
 func play_hit(hits: int, kills: int) -> void:
 	if hits <= 0 or hit_bank == null:
 		return
@@ -65,10 +92,38 @@ func play_hit(hits: int, kills: int) -> void:
 	var streak_mult := 1.0 + streak_pitch_per_level * Streak.level
 	for layer in layers:
 		var heavy := kills > 0 and layer == 0
-		var pitch_mult := streak_mult * (kill_pitch_mult if heavy else 1.0)
-		var extra_db := (kill_volume_db if heavy else 0.0) + layer_volume_step_db * layer
 		var delay := 0.0 if layer == 0 else randf_range(0.01, layer_delay_max)
-		_play_from_bank(hit_bank, pitch_mult, extra_db, delay)
+		var extra_db := layer_volume_step_db * layer
+		if heavy and kill_bank:
+			# Убийство: тяжёлый хруст из своего банка + кусок «хлюпа».
+			_play_from_bank(kill_bank, streak_mult, kill_volume_db, 0.0)
+			if gore_bank:
+				_play_from_bank(gore_bank, streak_mult, 0.0, 0.02)
+		else:
+			var pitch_mult := streak_mult * (kill_pitch_mult if heavy else 1.0)
+			_play_from_bank(hit_bank, pitch_mult, extra_db + (kill_volume_db if heavy else 0.0), delay)
+
+
+## Раненый зомби вскрикивает (позиционно). Вызывать максимум раз за взмах.
+func play_zombie_hurt(pos: Vector2) -> void:
+	if randf() < hurt_chance:
+		_play_vocal(zombie_hurt_bank, pos)
+
+
+## Зомби атакует: укус, замах перед рывком.
+func play_zombie_attack(pos: Vector2) -> void:
+	_play_vocal(zombie_attack_bank, pos)
+
+
+## Бродячая группа заметила бабку.
+func play_zombie_alert(pos: Vector2) -> void:
+	_play_vocal(zombie_alert_bank, pos)
+
+
+## Вылезает большая толпа — рёв-предупреждение (не позиционный: толпа ещё за экраном).
+func play_crowd_roar(size: int) -> void:
+	if size >= crowd_roar_min_size and crowd_roar_bank:
+		_play_from_bank(crowd_roar_bank, 1.0, 0.0, 0.0)
 
 
 ## Звук укуса бабки.
@@ -88,12 +143,56 @@ func _play_from_bank(bank: SoundBank, pitch_mult: float, extra_db: float, delay:
 		await get_tree().create_timer(delay, true, false, true).timeout
 	var player := _pool[_pool_next]
 	_pool_next = (_pool_next + 1) % _pool.size()
+	if _pool_tweens.has(player):
+		(_pool_tweens[player] as Tween).kill()
+		_pool_tweens.erase(player)
 	player.stop()
 	player.stream = bank.streams[i]
 	player.bus = bank.bus
 	player.volume_db = bank.volume_db + bank.get_gain(i) + extra_db
 	player.pitch_scale = bank.random_pitch() * pitch_mult
-	player.play()
+	if bank.is_sliced():
+		var length := bank.random_slice()
+		player.play(randf() * maxf(player.stream.get_length() - length, 0.0))
+		_pool_tweens[player] = _fade_out_after(player, length, bank.slice_fade)
+	else:
+		player.play()
+
+
+## Позиционный вокал с ограничением частоты по банку.
+func _play_vocal(bank: SoundBank, pos: Vector2) -> void:
+	if bank == null:
+		return
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - float(_last_vocal_time.get(bank, -10.0)) < vocal_min_interval:
+		return
+	_last_vocal_time[bank] = now
+	var i := bank.pick_index()
+	if i < 0:
+		return
+	var player := AudioStreamPlayer2D.new()
+	player.stream = bank.streams[i]
+	player.bus = bank.bus
+	player.volume_db = bank.volume_db + bank.get_gain(i)
+	player.pitch_scale = bank.random_pitch()
+	player.max_distance = vocal_max_distance
+	add_child(player)
+	player.global_position = pos
+	if bank.is_sliced():
+		var length := bank.random_slice()
+		player.play(randf() * maxf(player.stream.get_length() - length, 0.0))
+		_fade_out_after(player, length, bank.slice_fade).tween_callback(player.queue_free)
+	else:
+		player.play()
+		player.finished.connect(player.queue_free)
+
+
+## Твин: подождать, потом плавно приглушить. Возвращает твин (можно добавить шаги).
+func _fade_out_after(player: Node, length: float, fade: float) -> Tween:
+	var tween := player.create_tween()
+	tween.tween_interval(maxf(length - fade, 0.0))
+	tween.tween_property(player, "volume_db", -60.0, fade)
+	return tween
 
 
 func _process(delta: float) -> void:

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SoundBank" format=3]
+
+[ext_resource type="Script" path="res://audio/sound_bank.gd" id="1_bank"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Head Smash/No Whooshes/zombie_massacre_head_smash_01.wav" id="s0"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Head Smash/No Whooshes/zombie_massacre_head_smash_02.wav" id="s1"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Head Smash/No Whooshes/zombie_massacre_head_smash_03.wav" id="s2"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Head Smash/No Whooshes/zombie_massacre_head_smash_04.wav" id="s3"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Head Smash/No Whooshes/zombie_massacre_head_smash_05.wav" id="s4"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Head Smash/No Whooshes/zombie_massacre_head_smash_06.wav" id="s5"]
+
+[resource]
+script = ExtResource("1_bank")
+streams = Array[AudioStream]([ExtResource("s0"), ExtResource("s1"), ExtResource("s2"), ExtResource("s3"), ExtResource("s4"), ExtResource("s5")])
+gains_db = PackedFloat32Array(-4, 0.9, -0.9, -2.1, 0.3, -0.7)
+volume_db = -1
+pitch_min = 0.85
+pitch_max = 1.1
+bus = &"SFX"

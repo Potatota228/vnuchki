@@ -145,13 +145,16 @@ func start_wandering(pack: Array) -> void:
 
 
 ## Заметил бабку (или его ударили): бежит сам и поднимает всю группу.
-func alert() -> void:
+## Кричит только тот, кто заметил первым (propagate = true), остальные — молча.
+func alert(propagate: bool = true) -> void:
 	if mode != Mode.WANDER:
 		return
 	mode = Mode.CHASE
-	for other in _pack:
-		if is_instance_valid(other) and other != self:
-			(other as Zombie).alert()
+	if propagate:
+		Sfx.play_zombie_alert(global_position)
+		for other in _pack:
+			if is_instance_valid(other) and other != self:
+				(other as Zombie).alert(false)
 
 
 func _wander_velocity(delta: float) -> Vector2:
@@ -266,6 +269,7 @@ func _update_lunge(delta: float, to_target: Vector2, dist: float) -> Variant:
 			if dist <= lunge_trigger_distance and _lunge_cooldown_left <= 0.0:
 				_lunge_state = Lunge.WINDUP
 				_lunge_left = lunge_windup
+				Sfx.play_zombie_attack(global_position)
 				return Vector2.ZERO
 			return null
 		Lunge.WINDUP:

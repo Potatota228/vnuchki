@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SoundBank" format=3]
+
+[ext_resource type="Script" path="res://audio/sound_bank.gd" id="1_bank"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Flesh Blood and Gore/zombie_massacre_sfx_flesh_blood_gore_stereo_01.wav" id="s0"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Flesh Blood and Gore/zombie_massacre_sfx_flesh_blood_gore_stereo_02.wav" id="s1"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Flesh Blood and Gore/zombie_massacre_sfx_flesh_blood_gore_stereo_03.wav" id="s2"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Flesh Blood and Gore/zombie_massacre_sfx_flesh_blood_gore_stereo_04.wav" id="s3"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Flesh Blood and Gore/zombie_massacre_sfx_flesh_blood_gore_stereo_05.wav" id="s4"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Flesh Blood and Gore/zombie_massacre_sfx_flesh_blood_gore_stereo_06.wav" id="s5"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Flesh Blood and Gore/zombie_massacre_sfx_flesh_blood_gore_stereo_07.wav" id="s6"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Flesh Blood and Gore/zombie_massacre_sfx_flesh_blood_gore_stereo_08.wav" id="s7"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Flesh Blood and Gore/zombie_massacre_sfx_flesh_blood_gore_stereo_09.wav" id="s8"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Flesh Blood and Gore/zombie_massacre_sfx_flesh_blood_gore_stereo_10.wav" id="s9"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Flesh Blood and Gore/zombie_massacre_sfx_flesh_blood_gore_stereo_11.wav" id="s10"]
+
+[resource]
+script = ExtResource("1_bank")
+streams = Array[AudioStream]([ExtResource("s0"), ExtResource("s1"), ExtResource("s2"), ExtResource("s3"), ExtResource("s4"), ExtResource("s5"), ExtResource("s6"), ExtResource("s7"), ExtResource("s8"), ExtResource("s9"), ExtResource("s10")])
+gains_db = PackedFloat32Array(2.6, 8.2, 4, 3.8, 7, 1.9, 3, 4.4, 6.2, 3.8, 4.3)
+volume_db = 0
+pitch_min = 0.9
+pitch_max = 1.15
+bus = &"SFX"
+slice_min = 0.5
+slice_max = 1
+slice_fade = 0.25

@@ -4,9 +4,23 @@
 [ext_resource type="Resource" path="res://audio/banks/hits.tres" id="2_hits"]
 [ext_resource type="Resource" path="res://audio/banks/bite.tres" id="3_bite"]
 [ext_resource type="Resource" path="res://audio/banks/zombie_voices.tres" id="4_zombies"]
+[ext_resource type="Resource" path="res://audio/banks/swing.tres" id="b_swing"]
+[ext_resource type="Resource" path="res://audio/banks/kills.tres" id="b_kills"]
+[ext_resource type="Resource" path="res://audio/banks/gore.tres" id="b_gore"]
+[ext_resource type="Resource" path="res://audio/banks/zombie_hurt.tres" id="b_zombie_hurt"]
+[ext_resource type="Resource" path="res://audio/banks/zombie_attack.tres" id="b_zombie_attack"]
+[ext_resource type="Resource" path="res://audio/banks/zombie_alert.tres" id="b_zombie_alert"]
+[ext_resource type="Resource" path="res://audio/banks/crowd_roar.tres" id="b_crowd_roar"]
 
 [node name="Sfx" type="Node"]
 script = ExtResource("1_sfx")
 hit_bank = ExtResource("2_hits")
 bite_bank = ExtResource("3_bite")
 zombie_bank = ExtResource("4_zombies")
+swing_bank = ExtResource("b_swing")
+kill_bank = ExtResource("b_kills")
+gore_bank = ExtResource("b_gore")
+zombie_hurt_bank = ExtResource("b_zombie_hurt")
+zombie_attack_bank = ExtResource("b_zombie_attack")
+zombie_alert_bank = ExtResource("b_zombie_alert")
+crowd_roar_bank = ExtResource("b_crowd_roar")

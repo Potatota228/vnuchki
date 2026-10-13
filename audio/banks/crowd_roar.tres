@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SoundBank" format=3]
+
+[ext_resource type="Script" path="res://audio/sound_bank.gd" id="1_bank"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Vocal/Attack/zombie_massacre_vocal_attack_intimidate_01.wav" id="s0"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Vocal/Attack/zombie_massacre_vocal_attack_intimidate_02.wav" id="s1"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Vocal/Attack/zombie_massacre_vocal_attack_intimidate_03.wav" id="s2"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Vocal/Attack/zombie_massacre_vocal_attack_intimidate_04.wav" id="s3"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Vocal/Attack/zombie_massacre_vocal_attack_intimidate_05.wav" id="s4"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Vocal/Attack/zombie_massacre_vocal_attack_intimidate_06.wav" id="s5"]
+[ext_resource type="AudioStream" path="res://sounds/Zombie_Massacre_Sound_Effects_Pack_01/16bit/Vocal/Attack/zombie_massacre_vocal_attack_intimidate_07.wav" id="s6"]
+
+[resource]
+script = ExtResource("1_bank")
+streams = Array[AudioStream]([ExtResource("s0"), ExtResource("s1"), ExtResource("s2"), ExtResource("s3"), ExtResource("s4"), ExtResource("s5"), ExtResource("s6")])
+gains_db = PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
+volume_db = -6
+pitch_min = 0.8
+pitch_max = 1
+bus = &"Zombies"
+slice_min = 1.6
+slice_max = 2.4
+slice_fade = 0.5

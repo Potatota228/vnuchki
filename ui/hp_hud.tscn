@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/hp_hud.gd" id="1_script"]
+
+[node name="HpHUD" type="CanvasLayer"]
+layer = 5
+script = ExtResource("1_script")
+
+[node name="Hearts" type="HBoxContainer" parent="."]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 320.0
+offset_bottom = 46.0
+mouse_filter = 2
+theme_override_constants/separation = 6

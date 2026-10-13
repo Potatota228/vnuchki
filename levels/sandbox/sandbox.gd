@@ -1,6 +1,7 @@
 extends Node2D
 ## Тестовая арена: толпа зомби вокруг бабки, счётчик FPS.
-## [1] +50 зомби, [2] +150 зомби, [R] убрать всех и сбросить стрик, [B] «укус» (сжечь стрик + вспышка).
+## [1] +50 зомби, [2] +150 зомби, [R] убрать всех и сбросить стрик,
+## [B] укусить бабку (по-настоящему, с неуязвимостью), [H] вылечить.
 
 @export var zombie_scene: PackedScene
 @export var start_count: int = 50
@@ -20,7 +21,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	_label.text = "FPS: %d\nЗомби: %d\nУбито: %d\n\n[1] +50   [2] +150   [R] очистить   [B] укус" % [
+	_label.text = "FPS: %d\nЗомби: %d\nУбито: %d\n\n[1] +50   [2] +150   [R] очистить   [B] укус   [H] лечить" % [
 		Engine.get_frames_per_second(),
 		get_tree().get_node_count_in_group("zombies"),
 		_kills,
@@ -58,7 +59,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			_clear_zombies()
 			Streak.reset()
 		KEY_B:
-			Streak.burn()
-			JuiceFX.damage_flash()
-			Sfx.play_bite()
-			JuiceFX.add_trauma(0.4)
+			_grandma.take_bite(_grandma.global_position + Vector2.RIGHT)
+		KEY_H:
+			_grandma.heal(_grandma.max_hp)

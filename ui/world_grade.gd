@@ -70,8 +70,8 @@ func _on_level_changed(new_level: int, old_level: int) -> void:
 
 func _on_burned() -> void:
 	if snap_on_burn:
-		_intensity = 0.0
-		_acid = 0.0
+		_intensity = Streak.get_intensity()
+		_acid = 1.0 if Streak.level >= Streak.max_level() else 0.0
 		_pulse = 0.0
 		_apply()
 

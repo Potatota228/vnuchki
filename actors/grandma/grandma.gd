@@ -1,11 +1,29 @@
 class_name Grandma
 extends CharacterBody2D
-## Бабка: движение по экрану (WASD), ручной удар клюкой по дуге в сторону прицела.
+## Бабка: движение по экрану (WASD), ручной удар клюкой по дуге в сторону прицела,
+## HP в сердечках, укусы с неуязвимостью и отбрасыванием толпы.
 
 signal attacked(direction: Vector2, hits: int, kills: int)
+signal hp_changed(hp: int, max_hp: int)
+signal bitten
+signal died
 
 @export_group("Движение")
 @export var move_speed: float = 160.0
+
+@export_group("Здоровье")
+@export var max_hp: int = 5
+## Сколько секунд после укуса бабку нельзя укусить снова (она мигает).
+@export var invulnerability_time: float = 1.0
+## Насколько близко зомби должен подойти сверх касания, чтобы укусить.
+@export var bite_reach: float = 2.0
+## Доля стрика, которая сгорает при укусе: 1 = целиком, 0.5 = пополам (запасной вариант из документа).
+@export_range(0.0, 1.0) var streak_loss_on_bite: float = 1.0
+@export var bite_push_radius: float = 90.0 ## зомби в этом радиусе отбрасывает при укусе
+@export var bite_push_force: float = 420.0
+@export var bite_shake: float = 0.6
+@export var bite_hitstop: float = 0.1
+@export var blink_speed: float = 16.0 ## миганий в секунду во время неуязвимости
 
 @export_group("Удар клюкой")
 ## Урон каждому зомби в дуге: свой случайный ролл, потом × множитель стрика.
@@ -51,13 +69,19 @@ var _last_aim: Vector2 = Vector2.RIGHT
 var _cooldown_left: float = 0.0
 var _buffer_left: float = 0.0
 var _arc_tween: Tween
+var hp: int
+var _invuln_left: float = 0.0
+var _dead: bool = false
 
 @onready var _aim_pivot: Node2D = $AimPivot
 @onready var _arc: Line2D = $AimPivot/ArcPreview
 @onready var _camera: Camera2D = $Camera2D
+@onready var _visual: Node2D = $Visual
+@onready var _body_radius: float = ($Collision.shape as CircleShape2D).radius
 
 
 func _ready() -> void:
+	hp = max_hp
 	JuiceFX.register_camera(_camera)
 	Streak.level_changed.connect(_on_streak_level_changed)
 	_rebuild_arc()
@@ -70,6 +94,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _dead:
+		return
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	velocity = input * move_speed
 	move_and_slide()
@@ -83,6 +109,87 @@ func _physics_process(delta: float) -> void:
 		_buffer_left = 0.0
 		_cooldown_left = attack_cooldown
 		_attack(aim)
+
+	_update_invulnerability(delta)
+	if _invuln_left <= 0.0:
+		_check_bites()
+
+
+# --- Здоровье ------------------------------------------------------------
+
+func is_dead() -> bool:
+	return _dead
+
+
+## Укус: −1 HP, стрик сгорает, вспышка, звук, толпу рядом отбрасывает.
+func take_bite(from_pos: Vector2) -> void:
+	if _dead or _invuln_left > 0.0:
+		return
+	hp = maxi(hp - 1, 0)
+	_invuln_left = invulnerability_time
+	Streak.burn(streak_loss_on_bite)
+	JuiceFX.damage_flash()
+	JuiceFX.add_trauma(bite_shake)
+	JuiceFX.hitstop(bite_hitstop)
+	JuiceFX.rumble(1.0, 1.0, 0.25)
+	Sfx.play_bite()
+	_push_zombies_away()
+	hp_changed.emit(hp, max_hp)
+	bitten.emit()
+	if hp <= 0:
+		_die()
+
+
+func heal(amount: int) -> void:
+	if _dead:
+		return
+	hp = mini(hp + amount, max_hp)
+	hp_changed.emit(hp, max_hp)
+
+
+func _check_bites() -> void:
+	for node in get_tree().get_nodes_in_group("zombies"):
+		var zombie := node as Zombie
+		if zombie == null or not zombie.is_alive():
+			continue
+		var reach := _body_radius + zombie.hit_radius + bite_reach
+		if global_position.distance_squared_to(zombie.global_position) <= reach * reach:
+			take_bite(zombie.global_position)
+			return
+
+
+func _push_zombies_away() -> void:
+	for node in get_tree().get_nodes_in_group("zombies"):
+		var zombie := node as Zombie
+		if zombie == null or not zombie.is_alive():
+			continue
+		var to_zombie := zombie.global_position - global_position
+		var dist := to_zombie.length()
+		if dist > bite_push_radius:
+			continue
+		var dir := to_zombie / dist if dist > 0.01 else Vector2.from_angle(randf() * TAU)
+		var falloff := 1.0 - dist / bite_push_radius
+		zombie.push(dir * bite_push_force * (0.5 + 0.5 * falloff))
+
+
+func _update_invulnerability(delta: float) -> void:
+	if _invuln_left <= 0.0:
+		return
+	_invuln_left -= delta
+	if _invuln_left <= 0.0:
+		_visual.modulate.a = 1.0
+	else:
+		_visual.modulate.a = 0.3 if fmod(_invuln_left * blink_speed, 2.0) < 1.0 else 1.0
+
+
+func _die() -> void:
+	_dead = true
+	velocity = Vector2.ZERO
+	_visual.modulate = Color(0.6, 0.6, 0.6, 1.0)
+	_arc.visible = false
+	var tween := create_tween()
+	tween.tween_property(_visual, "rotation", -PI / 2.0, 0.35).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	died.emit()
 
 
 ## Куда смотрит удар. Сейчас по мыши; сюда же потом добавится правый стик геймпада.

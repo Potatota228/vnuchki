@@ -53,6 +53,12 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 
+## Оттолкнуть без урона (например, когда бабку укусили).
+func push(impulse: Vector2) -> void:
+	if _alive:
+		_knockback = impulse
+
+
 ## Нанести урон. Возвращает true, если зомби от этого удара умер.
 func hit(damage: int, from_pos: Vector2) -> bool:
 	if not _alive:

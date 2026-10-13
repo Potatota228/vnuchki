@@ -37,10 +37,10 @@ func add_kill(count: int = 1) -> void:
 	_set_value(value + count)
 
 
-## Укус: стрик сгорает целиком.
-func burn() -> void:
+## Укус: стрик сгорает. fraction = 1 — целиком, 0.5 — пополам.
+func burn(fraction: float = 1.0) -> void:
 	time_since_kill = 0.0
-	_set_value(0.0)
+	_set_value(value * (1.0 - clampf(fraction, 0.0, 1.0)))
 	burned.emit()
 
 

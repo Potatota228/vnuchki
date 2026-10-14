@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/art_test/art_test.gd" id="1_test"]
+[ext_resource type="TileSet" path="res://art_pack/rural_tileset.tres" id="2_tiles"]
+[ext_resource type="PackedScene" path="res://actors/grandma/grandma.tscn" id="3_grandma"]
+[ext_resource type="PackedScene" path="res://actors/zombie_pack/zombie_pack.tscn" id="4_zombie"]
+[ext_resource type="PackedScene" path="res://ui/world_grade.tscn" id="5_grade"]
+[ext_resource type="PackedScene" path="res://ui/damage_flash.tscn" id="6_flash"]
+[ext_resource type="PackedScene" path="res://ui/streak_hud.tscn" id="7_streak"]
+[ext_resource type="PackedScene" path="res://ui/hp_hud.tscn" id="8_hp"]
+[ext_resource type="PackedScene" path="res://ui/end_screen.tscn" id="9_end"]
+
+[node name="ArtTest" type="Node2D"]
+script = ExtResource("1_test")
+zombie_scene = ExtResource("4_zombie")
+
+[node name="Ground" type="TileMapLayer" parent="."]
+tile_set = ExtResource("2_tiles")
+
+[node name="Entities" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Objects" type="TileMapLayer" parent="Entities"]
+y_sort_enabled = true
+tile_set = ExtResource("2_tiles")
+
+[node name="Grandma" parent="Entities" instance=ExtResource("3_grandma")]
+
+[node name="WorldGrade" parent="." instance=ExtResource("5_grade")]
+
+[node name="DamageFlash" parent="." instance=ExtResource("6_flash")]
+
+[node name="StreakHUD" parent="." instance=ExtResource("7_streak")]
+
+[node name="HpHUD" parent="." instance=ExtResource("8_hp")]
+
+[node name="DebugUI" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Label" type="Label" parent="DebugUI"]
+offset_left = 12.0
+offset_top = 56.0
+offset_right = 600.0
+offset_bottom = 110.0
+
+[node name="EndScreen" parent="." instance=ExtResource("9_end")]

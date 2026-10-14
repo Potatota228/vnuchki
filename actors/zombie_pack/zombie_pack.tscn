@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://actors/zombie/zombie.tscn" id="1_zombie"]
+[ext_resource type="Script" path="res://actors/zombie_pack/pack_character_sprite.gd" id="2_sprite"]
+
+[node name="ZombiePack" instance=ExtResource("1_zombie")]
+
+[node name="Body" parent="Visual"]
+visible = false
+
+[node name="Head" parent="Visual"]
+visible = false
+
+[node name="Shadow" type="Polygon2D" parent="Visual" index="0"]
+color = Color(0, 0, 0, 0.35)
+polygon = PackedVector2Array(-12, 0, -8, -4, 0, -5, 8, -4, 12, 0, 8, 4, 0, 5, -8, 4)
+
+[node name="Sprite" type="Sprite2D" parent="Visual"]
+script = ExtResource("2_sprite")

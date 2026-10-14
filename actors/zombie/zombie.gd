@@ -8,6 +8,10 @@ extends CharacterBody2D
 ##  бегуны · шатание и спотыкания · перехват · расталкивание · окружение · рывок с замахом.
 
 signal died(zombie: Zombie)
+## Получил урон и выжил (для анимаций/спрайтов).
+signal damaged(amount: int)
+## Бродяга заметил бабку.
+signal alerted
 
 @export_group("Здоровье")
 @export var max_hp: int = 50
@@ -124,7 +128,9 @@ func _ready() -> void:
 	if runners_enabled and randf() < runner_chance:
 		is_runner = true
 		speed *= runner_speed_mult
-		($Visual/Body as Polygon2D).color = runner_color
+		var body := get_node_or_null("Visual/Body") as Polygon2D
+		if body:
+			body.color = runner_color
 	_interceptor = intercept_enabled and randf() < intercept_chance
 	_sway_phase = randf() * TAU
 	_surround_angle = randf() * TAU
@@ -150,6 +156,7 @@ func alert(propagate: bool = true) -> void:
 	if mode != Mode.WANDER:
 		return
 	mode = Mode.CHASE
+	alerted.emit()
 	if propagate:
 		Sfx.play_zombie_alert(global_position)
 		for other in _pack:
@@ -300,6 +307,11 @@ func _update_lunge(delta: float, to_target: Vector2, dist: float) -> Variant:
 	return null
 
 
+## Сейчас замахивается или бросается (для анимаций).
+func is_attacking() -> bool:
+	return _lunge_state == Lunge.WINDUP or _lunge_state == Lunge.LUNGE
+
+
 func _cancel_lunge() -> void:
 	if _lunge_state != Lunge.NONE:
 		_lunge_state = Lunge.RECOVER
@@ -327,6 +339,7 @@ func hit(damage: int, from_pos: Vector2) -> bool:
 		_die(dir)
 		return true
 	_knockback = dir * knockback_force
+	damaged.emit(damage)
 	_cancel_lunge()
 	_play_hit_react()
 	return false

@@ -26,7 +26,7 @@ extends Node
 @export var wander_ahead_min: float = 800.0
 @export var wander_ahead_max: float = 1150.0
 ## Не спавнить бродяг, если зомби на уровне уже больше.
-@export var max_zombies_for_wanderers: int = 140
+@export var max_zombies_for_wanderers: int = 200
 
 var _pending: int = 0
 var _spawn_acc: float = 0.0
@@ -47,6 +47,11 @@ func _ready() -> void:
 func _find_refs() -> void:
 	_road = get_tree().get_first_node_in_group("road") as Road
 	_grandma = get_tree().get_first_node_in_group("player") as Grandma
+
+
+## Ещё выпускает толпу (не все зомби вышли).
+func is_spawning() -> bool:
+	return _pending > 0
 
 
 ## Выпустить толпу из count зомби (потоком, за экраном).

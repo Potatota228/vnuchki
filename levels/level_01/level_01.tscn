@@ -1,133 +1,102 @@
-[gd_scene format=3 uid="uid://ciorqs4agdumu"]
+[gd_scene format=3]
 
-[ext_resource type="Script" uid="uid://dfw8xk7lxp7qd" path="res://levels/level_01/level.gd" id="1_level"]
-[ext_resource type="Script" uid="uid://c1to6lk7fs6jr" path="res://levels/sandbox/iso_grid.gd" id="2_grid"]
-[ext_resource type="Script" uid="uid://cw4ujhqy6bby" path="res://world/road.gd" id="3_road"]
-[ext_resource type="PackedScene" path="res://world/gate.tscn" id="4_gate"]
-[ext_resource type="PackedScene" path="res://actors/grandma/grandma.tscn" id="5_grandma"]
-[ext_resource type="Script" uid="uid://cv1v7yw51c3l7" path="res://levels/zombie_spawner.gd" id="6_spawner"]
-[ext_resource type="PackedScene" uid="uid://b2fmbrsbdmkiu" path="res://actors/zombie/zombie.tscn" id="7_zombie"]
-[ext_resource type="PackedScene" path="res://ui/world_grade.tscn" id="8_grade"]
-[ext_resource type="PackedScene" path="res://ui/damage_flash.tscn" id="9_flash"]
-[ext_resource type="PackedScene" path="res://ui/streak_hud.tscn" id="10_streak"]
-[ext_resource type="PackedScene" path="res://ui/hp_hud.tscn" id="11_hp"]
-[ext_resource type="PackedScene" path="res://ui/end_screen.tscn" id="12_end"]
+[ext_resource type="Script" path="res://levels/level_01/level.gd" id="1_level"]
+[ext_resource type="Script" path="res://levels/sandbox/iso_grid.gd" id="2_grid"]
+[ext_resource type="Script" path="res://world/arena.gd" id="3_arena"]
+[ext_resource type="PackedScene" path="res://actors/grandma/grandma.tscn" id="4_grandma"]
+[ext_resource type="Script" path="res://levels/zombie_spawner.gd" id="5_spawner"]
+[ext_resource type="PackedScene" path="res://actors/zombie/zombie.tscn" id="6_zombie"]
+[ext_resource type="PackedScene" path="res://world/heal_pickup.tscn" id="7_heal"]
+[ext_resource type="PackedScene" path="res://actors/boss/boss.tscn" id="8_boss"]
+[ext_resource type="Script" path="res://levels/level_01/compass_arrow.gd" id="9_compass"]
+[ext_resource type="PackedScene" path="res://ui/world_grade.tscn" id="10_grade"]
+[ext_resource type="PackedScene" path="res://ui/damage_flash.tscn" id="11_flash"]
+[ext_resource type="PackedScene" path="res://ui/streak_hud.tscn" id="12_streak"]
+[ext_resource type="PackedScene" path="res://ui/hp_hud.tscn" id="13_hp"]
+[ext_resource type="PackedScene" path="res://ui/end_screen.tscn" id="14_end"]
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_house"]
-radius = 149.71786
+[sub_resource type="StyleBoxFlat" id="BossBg"]
+bg_color = Color(0.08, 0.06, 0.05, 0.85)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0, 0, 1)
 
-[node name="Level01" type="Node2D" unique_id=547812086]
+[sub_resource type="StyleBoxFlat" id="BossFill"]
+bg_color = Color(0.62, 0.78, 0.2, 1)
+
+[node name="Level01" type="Node2D"]
 script = ExtResource("1_level")
+heal_scene = ExtResource("7_heal")
+boss_scene = ExtResource("8_boss")
 
-[node name="Floor" type="Node2D" parent="." unique_id=264601453]
-position = Vector2(3000, -300)
+[node name="Floor" type="Node2D" parent="."]
 script = ExtResource("2_grid")
-half_extent = 70
-decor_count = 1400
+half_extent = 26
+decor_count = 700
 
-[node name="Road" type="Node2D" parent="." unique_id=2030253261 groups=["road"]]
-script = ExtResource("3_road")
+[node name="Arena" type="Node2D" parent="."]
+script = ExtResource("3_arena")
+half_extent = 26
 
-[node name="Centerline" type="Line2D" parent="Road" unique_id=704505348]
-points = PackedVector2Array(0, 0, 1431.1, -715.5, 3041.1, 89.4, 4651, -715.5, 5992.7, -44.7)
-width = 6.0
-default_color = Color(1, 1, 0.4, 0.8)
-
-[node name="Spawner" type="Node" parent="." unique_id=777935356 groups=["spawner"]]
-script = ExtResource("6_spawner")
-zombie_scene = ExtResource("7_zombie")
+[node name="Spawner" type="Node" parent="."]
+script = ExtResource("5_spawner")
+zombie_scene = ExtResource("6_zombie")
 entities_path = NodePath("../Entities")
+front_spread_deg = 180.0
+wanderers_enabled = false
 
-[node name="Gates" type="Node2D" parent="." unique_id=1276212012]
-
-[node name="Gate1" parent="Gates" unique_id=513402380 instance=ExtResource("4_gate")]
-position = Vector2(813.99994, -409.00006)
-rotation = 0.6632251
-crowd_size = 30
-reinforcement_size = 8
-
-[node name="Gate2" parent="Gates" unique_id=1443615132 instance=ExtResource("4_gate")]
-position = Vector2(1878.3, -491.9)
-rotation = 2.476622
-
-[node name="Gate3" parent="Gates" unique_id=836546987 instance=ExtResource("4_gate")]
-position = Vector2(2593.8, -134.2)
-rotation = 2.565634
-crowd_size = 50
-reinforcement_size = 12
-
-[node name="Gate4" parent="Gates" unique_id=209633944 instance=ExtResource("4_gate")]
-position = Vector2(3490.9998, -141.99995)
-rotation = 0.57595867
-crowd_size = 60
-reinforcement_size = 14
-
-[node name="Gate5" parent="Gates" unique_id=487647019 instance=ExtResource("4_gate")]
-position = Vector2(4202, -491.00003)
-rotation = 0.57595867
-crowd_size = 70
-reinforcement_size = 16
-
-[node name="Gate6" parent="Gates" unique_id=1207287667 instance=ExtResource("4_gate")]
-position = Vector2(5277.1, -402.5)
-rotation = 2.565634
-crowd_size = 90
-reinforcement_size = 20
-
-[node name="House" type="Area2D" parent="." unique_id=479511094]
-position = Vector2(5964, -56.000004)
-collision_layer = 0
-
-[node name="Shape" type="CollisionShape2D" parent="House" unique_id=1881074587]
-position = Vector2(37, 16.000004)
-shape = SubResource("CircleShape2D_house")
-
-[node name="Walls" type="Polygon2D" parent="House" unique_id=1620028326]
-color = Color(0.62, 0.52, 0.42, 1)
-polygon = PackedVector2Array(-100, 0, 0, 50, 100, 0, 100, -90, 0, -40, -100, -90)
-
-[node name="Roof" type="Polygon2D" parent="House" unique_id=111615503]
-color = Color(0.48, 0.2, 0.17, 1)
-polygon = PackedVector2Array(-115, -82, 0, -30, 115, -82, 0, -175)
-
-[node name="Door" type="Polygon2D" parent="House" unique_id=104893630]
-color = Color(0.25, 0.15, 0.1, 1)
-polygon = PackedVector2Array(-50, 25, -20, 39, -20, -14, -50, -28)
-
-[node name="Entities" type="Node2D" parent="." unique_id=278579736]
+[node name="Entities" type="Node2D" parent="."]
 y_sort_enabled = true
 
-[node name="Grandma" parent="Entities" unique_id=1520665569 instance=ExtResource("5_grandma")]
-position = Vector2(134.2, -67.1)
+[node name="Grandma" parent="Entities" instance=ExtResource("4_grandma")]
 
-[node name="WorldGrade" parent="." unique_id=2009208088 instance=ExtResource("8_grade")]
+[node name="Compass" type="Node2D" parent="Entities"]
+script = ExtResource("9_compass")
 
-[node name="DamageFlash" parent="." unique_id=1486052801 instance=ExtResource("9_flash")]
+[node name="WorldGrade" parent="." instance=ExtResource("10_grade")]
 
-[node name="StreakHUD" parent="." unique_id=1026946574 instance=ExtResource("10_streak")]
+[node name="DamageFlash" parent="." instance=ExtResource("11_flash")]
 
-[node name="HpHUD" parent="." unique_id=190296577 instance=ExtResource("11_hp")]
+[node name="StreakHUD" parent="." instance=ExtResource("12_streak")]
 
-[node name="LevelHUD" type="CanvasLayer" parent="." unique_id=1136398329]
+[node name="HpHUD" parent="." instance=ExtResource("13_hp")]
+
+[node name="LevelHUD" type="CanvasLayer" parent="."]
 layer = 5
 
-[node name="GateLabel" type="Label" parent="LevelHUD" unique_id=147978107]
+[node name="WaveLabel" type="Label" parent="LevelHUD"]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -160.0
+offset_left = -260.0
 offset_top = 14.0
-offset_right = 160.0
+offset_right = 260.0
 offset_bottom = 46.0
 grow_horizontal = 2
+mouse_filter = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 24
-text = "Калитки: 0 / 6"
+text = "Приготовься…"
 horizontal_alignment = 1
 
-[node name="DebugLabel" type="Label" parent="LevelHUD" unique_id=68374109]
-modulate = Color(1, 1, 1, 0.6)
+[node name="BossBar" type="ProgressBar" parent="LevelHUD"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -220.0
+offset_top = 52.0
+offset_right = 220.0
+offset_bottom = 68.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("BossBg")
+theme_override_styles/fill = SubResource("BossFill")
+show_percentage = false
+
+[node name="DebugLabel" type="Label" parent="LevelHUD"]
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
@@ -136,6 +105,8 @@ offset_top = -30.0
 offset_right = 700.0
 offset_bottom = -8.0
 grow_vertical = 0
+mouse_filter = 2
+modulate = Color(1, 1, 1, 0.6)
 theme_override_font_sizes/font_size = 13
 
-[node name="EndScreen" parent="." unique_id=928133793 instance=ExtResource("12_end")]
+[node name="EndScreen" parent="." instance=ExtResource("14_end")]

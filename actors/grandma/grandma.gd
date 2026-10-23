@@ -66,6 +66,7 @@ signal died
 @export var arc_swing_color: Color = Color(1, 0.95, 0.7, 0.9)
 
 var _last_aim: Vector2 = Vector2.RIGHT
+var _using_gamepad: bool = false ## последним трогали геймпад (а не мышь)
 var _cooldown_left: float = 0.0
 var _buffer_left: float = 0.0
 var _arc_tween: Tween
@@ -87,6 +88,21 @@ func _ready() -> void:
 	Streak.level_changed.connect(_on_streak_level_changed)
 	_rebuild_arc()
 	_arc.default_color = _idle_color()
+
+
+func _input(event: InputEvent) -> void:
+	# Кто управляет прицелом — тот, кого трогали последним.
+	if event is InputEventMouseMotion or event is InputEventMouseButton:
+		_set_gamepad_mode(false)
+	elif event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.4):
+		_set_gamepad_mode(true)
+
+
+func _set_gamepad_mode(value: bool) -> void:
+	if value == _using_gamepad:
+		return
+	_using_gamepad = value
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if value else Input.MOUSE_MODE_VISIBLE
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -205,8 +221,17 @@ func _die() -> void:
 	died.emit()
 
 
-## Куда смотрит удар. Сейчас по мыши; сюда же потом добавится правый стик геймпада.
+## Куда смотрит удар.
+## Геймпад: правый стик; если он отпущен — по направлению ходьбы; иначе — куда смотрела.
+## Мышь: на курсор.
 func get_aim_direction() -> Vector2:
+	if _using_gamepad:
+		var stick := Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down")
+		if stick.length_squared() > 0.0:
+			_last_aim = stick.normalized()
+		elif velocity.length_squared() > 1.0:
+			_last_aim = velocity.normalized()
+		return _last_aim
 	var to_mouse := get_global_mouse_position() - global_position
 	if to_mouse.length_squared() > 4.0:
 		_last_aim = to_mouse.normalized()

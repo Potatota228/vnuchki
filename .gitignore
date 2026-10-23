@@ -10,3 +10,6 @@ sounds/Zombie_Massacre_Sound_Effects_Pack_01/24bit/
 
 # Производные от ассет-пака (атласы, TileSet) — тоже не распространяем
 art_pack/
+
+# Сборки
+build/

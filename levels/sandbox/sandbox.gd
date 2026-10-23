@@ -7,6 +7,9 @@ extends Node2D
 @export var start_count: int = 50
 @export var spawn_radius_min: float = 380.0
 @export var spawn_radius_max: float = 650.0
+## В песочнице включены и «экспериментальные» поведения зомби (в уровне они выключены).
+@export var zombie_surround: bool = true
+@export var zombie_lunge: bool = true
 
 var _kills: int = 0
 
@@ -34,6 +37,8 @@ func spawn_zombies(count: int) -> void:
 		var offset := Vector2.from_angle(randf() * TAU) * randf_range(spawn_radius_min, spawn_radius_max)
 		zombie.position = _grandma.position + offset
 		zombie.died.connect(_on_zombie_died)
+		zombie.surround_enabled = zombie_surround
+		zombie.lunge_enabled = zombie_lunge
 		_entities.add_child(zombie)
 
 

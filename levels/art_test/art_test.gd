@@ -97,7 +97,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_R:
 			for z in get_tree().get_nodes_in_group("zombies"):
 				z.queue_free()
-		KEY_D:
+		KEY_F:
 			$WorldGrade.dither_enabled = not $WorldGrade.dither_enabled
 		KEY_H:
 			_grandma.heal(_grandma.max_hp)

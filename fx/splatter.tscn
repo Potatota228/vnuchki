@@ -1,21 +1,25 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dxk2y2wgu4d22"]
 
-[ext_resource type="Script" path="res://fx/splatter.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://wox1ip40oier" path="res://fx/splatter.gd" id="1_script"]
 
-[node name="Splatter" type="CPUParticles2D"]
+[sub_resource type="Curve" id="Curve_vxb8c"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.2), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="Splatter" type="CPUParticles2D" unique_id=1923867033]
 emitting = false
-amount = 28
+amount = 45
 lifetime = 0.45
 one_shot = true
 explosiveness = 1.0
-direction = Vector2(1, 0)
 spread = 55.0
 gravity = Vector2(0, 0)
 initial_velocity_min = 120.0
-initial_velocity_max = 320.0
+initial_velocity_max = 450.0
 damping_min = 400.0
 damping_max = 700.0
-scale_amount_min = 2.0
-scale_amount_max = 5.0
+scale_amount_min = 4.0
+scale_amount_max = 12.0
+scale_amount_curve = SubResource("Curve_vxb8c")
 color = Color(0.5, 0.78, 0.2, 1)
 script = ExtResource("1_script")

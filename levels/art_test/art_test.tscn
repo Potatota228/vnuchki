@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bw471rpv6hfmt"]
 
-[ext_resource type="Script" path="res://levels/art_test/art_test.gd" id="1_test"]
-[ext_resource type="TileSet" path="res://art_pack/rural_tileset.tres" id="2_tiles"]
+[ext_resource type="Script" uid="uid://dugmynh1ds5xa" path="res://levels/art_test/art_test.gd" id="1_test"]
+[ext_resource type="TileSet" uid="uid://cjgvcc1xjlhwc" path="res://art_pack/rural_tileset.tres" id="2_tiles"]
 [ext_resource type="PackedScene" path="res://actors/grandma/grandma.tscn" id="3_grandma"]
 [ext_resource type="PackedScene" path="res://actors/zombie_pack/zombie_pack.tscn" id="4_zombie"]
 [ext_resource type="PackedScene" path="res://ui/world_grade.tscn" id="5_grade"]
@@ -10,37 +10,39 @@
 [ext_resource type="PackedScene" path="res://ui/hp_hud.tscn" id="8_hp"]
 [ext_resource type="PackedScene" path="res://ui/end_screen.tscn" id="9_end"]
 
-[node name="ArtTest" type="Node2D"]
+[node name="ArtTest" type="Node2D" unique_id=632156799]
 script = ExtResource("1_test")
 zombie_scene = ExtResource("4_zombie")
 
-[node name="Ground" type="TileMapLayer" parent="."]
+[node name="Ground" type="TileMapLayer" parent="." unique_id=1682071269]
 tile_set = ExtResource("2_tiles")
 
-[node name="Entities" type="Node2D" parent="."]
+[node name="Entities" type="Node2D" parent="." unique_id=709981950]
 y_sort_enabled = true
 
-[node name="Objects" type="TileMapLayer" parent="Entities"]
+[node name="Objects" type="TileMapLayer" parent="Entities" unique_id=1655106175]
 y_sort_enabled = true
 tile_set = ExtResource("2_tiles")
 
-[node name="Grandma" parent="Entities" instance=ExtResource("3_grandma")]
+[node name="Grandma" parent="Entities" unique_id=2053893663 instance=ExtResource("3_grandma")]
 
-[node name="WorldGrade" parent="." instance=ExtResource("5_grade")]
+[node name="WorldGrade" parent="." unique_id=1758050374 instance=ExtResource("5_grade")]
+pixel_size = 1.0
+bayer_size = 2
 
-[node name="DamageFlash" parent="." instance=ExtResource("6_flash")]
+[node name="DamageFlash" parent="." unique_id=956135798 instance=ExtResource("6_flash")]
 
-[node name="StreakHUD" parent="." instance=ExtResource("7_streak")]
+[node name="StreakHUD" parent="." unique_id=677781224 instance=ExtResource("7_streak")]
 
-[node name="HpHUD" parent="." instance=ExtResource("8_hp")]
+[node name="HpHUD" parent="." unique_id=1354922653 instance=ExtResource("8_hp")]
 
-[node name="DebugUI" type="CanvasLayer" parent="."]
+[node name="DebugUI" type="CanvasLayer" parent="." unique_id=465088872]
 layer = 10
 
-[node name="Label" type="Label" parent="DebugUI"]
+[node name="Label" type="Label" parent="DebugUI" unique_id=477335525]
 offset_left = 12.0
 offset_top = 56.0
 offset_right = 600.0
 offset_bottom = 110.0
 
-[node name="EndScreen" parent="." instance=ExtResource("9_end")]
+[node name="EndScreen" parent="." unique_id=299548682 instance=ExtResource("9_end")]

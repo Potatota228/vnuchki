@@ -20,7 +20,7 @@ uniform float aberration = 0.0;   // смещение каналов на кра
 uniform bool dither_enabled = true;
 uniform float pixel_size = 2.0;           // размер «большого пикселя»
 uniform float color_levels = 5.0;         // уровней на канал
-uniform int bayer_size : hint_range(2, 8) = 4;  // 2, 4 или 8
+uniform int bayer_size : hint_range(2, 8) = 2;  // 2, 4 или 8
 uniform float dither_strength = 1.0;      // 0 = ступеньки, 1 = полный дизеринг
 // Положение камеры в пикселях: сетка дизеринга привязана к миру, а не к экрану,
 // поэтому при движении камеры узор не «плывёт».

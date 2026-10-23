@@ -1,42 +1,42 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://f77dir2g3fiq"]
 
-[ext_resource type="Script" path="res://levels/sandbox/sandbox.gd" id="1_sandbox"]
-[ext_resource type="Script" path="res://levels/sandbox/iso_grid.gd" id="2_grid"]
+[ext_resource type="Script" uid="uid://bcdhli23x5d7o" path="res://levels/sandbox/sandbox.gd" id="1_sandbox"]
+[ext_resource type="Script" uid="uid://c1to6lk7fs6jr" path="res://levels/sandbox/iso_grid.gd" id="2_grid"]
 [ext_resource type="PackedScene" path="res://actors/grandma/grandma.tscn" id="3_grandma"]
-[ext_resource type="PackedScene" path="res://actors/zombie/zombie.tscn" id="4_zombie"]
+[ext_resource type="PackedScene" uid="uid://b2fmbrsbdmkiu" path="res://actors/zombie/zombie.tscn" id="4_zombie"]
 [ext_resource type="PackedScene" path="res://ui/streak_hud.tscn" id="5_hud"]
 [ext_resource type="PackedScene" path="res://ui/world_grade.tscn" id="6_grade"]
 [ext_resource type="PackedScene" path="res://ui/damage_flash.tscn" id="7_flash"]
 [ext_resource type="PackedScene" path="res://ui/hp_hud.tscn" id="8_hp"]
 [ext_resource type="PackedScene" path="res://ui/end_screen.tscn" id="9_death"]
 
-[node name="Sandbox" type="Node2D"]
+[node name="Sandbox" type="Node2D" unique_id=1714682507]
 script = ExtResource("1_sandbox")
 zombie_scene = ExtResource("4_zombie")
 
-[node name="Floor" type="Node2D" parent="."]
+[node name="Floor" type="Node2D" parent="." unique_id=1664707592]
 script = ExtResource("2_grid")
 
-[node name="Entities" type="Node2D" parent="."]
+[node name="Entities" type="Node2D" parent="." unique_id=2139797272]
 y_sort_enabled = true
 
-[node name="Grandma" parent="Entities" instance=ExtResource("3_grandma")]
+[node name="Grandma" parent="Entities" unique_id=1708413434 instance=ExtResource("3_grandma")]
 
-[node name="DebugUI" type="CanvasLayer" parent="."]
+[node name="DebugUI" type="CanvasLayer" parent="." unique_id=1547076459]
 layer = 10
 
-[node name="Label" type="Label" parent="DebugUI"]
+[node name="Label" type="Label" parent="DebugUI" unique_id=1521410668]
 offset_left = 12.0
 offset_top = 56.0
 offset_right = 420.0
 offset_bottom = 190.0
 
-[node name="WorldGrade" parent="." instance=ExtResource("6_grade")]
+[node name="WorldGrade" parent="." unique_id=1820316170 instance=ExtResource("6_grade")]
 
-[node name="DamageFlash" parent="." instance=ExtResource("7_flash")]
+[node name="DamageFlash" parent="." unique_id=1135631212 instance=ExtResource("7_flash")]
 
-[node name="StreakHUD" parent="." instance=ExtResource("5_hud")]
+[node name="StreakHUD" parent="." unique_id=1115191604 instance=ExtResource("5_hud")]
 
-[node name="HpHUD" parent="." instance=ExtResource("8_hp")]
+[node name="HpHUD" parent="." unique_id=211677216 instance=ExtResource("8_hp")]
 
-[node name="EndScreen" parent="." instance=ExtResource("9_death")]
+[node name="EndScreen" parent="." unique_id=1456124801 instance=ExtResource("9_death")]

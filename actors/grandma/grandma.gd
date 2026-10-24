@@ -7,6 +7,7 @@ signal attacked(direction: Vector2, hits: int, kills: int)
 signal hp_changed(hp: int, max_hp: int)
 signal bitten
 signal died
+signal pie_thrown(kind: StringName)
 
 @export_group("Движение")
 @export var move_speed: float = 160.0
@@ -43,6 +44,16 @@ signal died
 		if is_node_ready():
 			_rebuild_arc()
 
+@export_group("Пирожки")
+@export var meat_pie_scene: PackedScene
+@export var cabbage_pie_scene: PackedScene
+@export var meat_pie_cooldown: float = 12.0
+@export var cabbage_pie_cooldown: float = 8.0
+## Мясной летит к курсору, но не дальше/ближе этого. С геймпада — на throw_range_gamepad по прицелу.
+@export var throw_range_max: float = 340.0
+@export var throw_range_min: float = 80.0
+@export var throw_range_gamepad: float = 260.0
+
 @export_group("Отклик удара")
 @export var hit_hitstop: float = 0.03 ## попали, но никого не убили
 @export var hit_shake: float = 0.12
@@ -73,6 +84,8 @@ var _arc_tween: Tween
 var hp: int
 var _invuln_left: float = 0.0
 var _dead: bool = false
+var _meat_left: float = 0.0
+var _cabbage_left: float = 0.0
 var _busy: bool = false ## занята делом (открывает калитку): не ходит и не бьёт
 
 @onready var _aim_pivot: Node2D = $AimPivot
@@ -108,6 +121,10 @@ func _set_gamepad_mode(value: bool) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("attack"):
 		_buffer_left = attack_buffer_time
+	elif event.is_action_pressed("throw_meat"):
+		_throw_meat()
+	elif event.is_action_pressed("throw_cabbage"):
+		_drop_cabbage()
 
 
 func _physics_process(delta: float) -> void:
@@ -121,6 +138,8 @@ func _physics_process(delta: float) -> void:
 	_aim_pivot.rotation = aim.angle()
 
 	_cooldown_left = maxf(_cooldown_left - delta, 0.0)
+	_meat_left = maxf(_meat_left - delta, 0.0)
+	_cabbage_left = maxf(_cabbage_left - delta, 0.0)
 	_buffer_left = maxf(_buffer_left - delta, 0.0)
 	if _busy:
 		_buffer_left = 0.0
@@ -132,6 +151,54 @@ func _physics_process(delta: float) -> void:
 	_update_invulnerability(delta)
 	if _invuln_left <= 0.0:
 		_check_bites()
+
+
+# --- Пирожки ------------------------------------------------------------
+
+## Сколько осталось перезарядки: 0 = готов, 1 = только что бросила.
+func get_pie_cooldown_ratio(kind: StringName) -> float:
+	if kind == &"meat":
+		return _meat_left / meat_pie_cooldown if meat_pie_cooldown > 0.0 else 0.0
+	return _cabbage_left / cabbage_pie_cooldown if cabbage_pie_cooldown > 0.0 else 0.0
+
+
+func get_pie_cooldown_left(kind: StringName) -> float:
+	return _meat_left if kind == &"meat" else _cabbage_left
+
+
+func is_using_gamepad() -> bool:
+	return _using_gamepad
+
+
+func _can_throw() -> bool:
+	return not _dead and not _busy
+
+
+func _throw_meat() -> void:
+	if not _can_throw() or _meat_left > 0.0 or meat_pie_scene == null:
+		return
+	var target := global_position + get_aim_direction() * throw_range_gamepad
+	if not _using_gamepad:
+		var to_mouse := get_global_mouse_position() - global_position
+		target = global_position + to_mouse.limit_length(throw_range_max)
+		if to_mouse.length() < throw_range_min:
+			target = global_position + get_aim_direction() * throw_range_min
+	var pie := meat_pie_scene.instantiate() as MeatPie
+	get_parent().add_child(pie)
+	pie.launch(global_position, target)
+	_meat_left = meat_pie_cooldown
+	Sfx.play_swing()
+	pie_thrown.emit(&"meat")
+
+
+func _drop_cabbage() -> void:
+	if not _can_throw() or _cabbage_left > 0.0 or cabbage_pie_scene == null:
+		return
+	var pie := cabbage_pie_scene.instantiate() as Node2D
+	get_parent().add_child(pie)
+	pie.global_position = global_position
+	_cabbage_left = cabbage_pie_cooldown
+	pie_thrown.emit(&"cabbage")
 
 
 # --- Здоровье ------------------------------------------------------------

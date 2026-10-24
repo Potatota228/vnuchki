@@ -31,6 +31,11 @@ func _ready() -> void:
 	hp_changed.emit(hp, max_hp)
 
 
+## Босса пирожком не приманишь.
+func lure(_pie: Node2D) -> void:
+	pass
+
+
 func is_attacking() -> bool:
 	return _slam == Slam.WINDUP
 
@@ -64,7 +69,8 @@ func _physics_process(delta: float) -> void:
 			if _slam_left <= 0.0:
 				_slam = Slam.NONE
 				_slam_cooldown_left = slam_cooldown
-	velocity = desired
+	_knockback = _knockback.move_toward(Vector2.ZERO, knockback_friction * delta)
+	velocity = desired + _knockback
 	move_and_slide()
 	queue_redraw()
 

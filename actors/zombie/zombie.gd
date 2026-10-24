@@ -75,6 +75,11 @@ signal alerted
 ## Дальше этого от точки появления бродяга не уходит.
 @export var wander_leash: float = 160.0
 
+@export_group("Приманка (пирожок с мясом)")
+## Как плотно толпятся вокруг пирожка: каждый встаёт в свою точку на таком расстоянии.
+@export var lure_crowd_min: float = 14.0
+@export var lure_crowd_max: float = 46.0
+
 @export_group("Реакция на удар")
 @export var knockback_force: float = 260.0
 @export var knockback_friction: float = 1400.0
@@ -115,6 +120,8 @@ var _lunge_dir: Vector2 = Vector2.ZERO
 const GRID_CELL := 32.0
 static var _grid: Dictionary = {}
 static var _grid_frame: int = -1
+var _lure: Node2D = null ## пирожок, к которому идём вместо бабки
+var _lure_offset: Vector2 = Vector2.ZERO
 var _separation_cache: Vector2 = Vector2.ZERO
 var _separation_slot: int = 0
 
@@ -140,6 +147,26 @@ func _ready() -> void:
 
 func is_alive() -> bool:
 	return _alive
+
+
+## Пирожок с мясом: идти к нему, пока он не пропадёт.
+func lure(pie: Node2D) -> void:
+	if not _alive or _lure == pie:
+		return
+	_lure = pie
+	_lure_offset = Vector2.from_angle(randf() * TAU) * randf_range(lure_crowd_min, lure_crowd_max) * Vector2(1.0, 0.5)
+	mode = Mode.CHASE
+	_cancel_lunge()
+
+
+func is_lured() -> bool:
+	return is_instance_valid(_lure) and _lure.is_in_group("lures")
+
+
+## Сильный толчок (пирожок с капустой): отбрасывает и сбивает замах.
+func shove(impulse: Vector2) -> void:
+	push(impulse)
+	_cancel_lunge()
 
 
 ## Сделать зомби бродягой. pack — общий массив всей группы (поднимаются вместе).
@@ -192,7 +219,22 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 
+func _lure_velocity() -> Vector2:
+	var to_spot := _lure.global_position + _lure_offset - global_position
+	if to_spot.length() < 6.0:
+		return Vector2.ZERO # стоит и жуёт
+	var result := to_spot.normalized() * speed
+	if separation_enabled:
+		if (Engine.get_physics_frames() + _separation_slot) % separation_every_frames == 0:
+			_separation_cache = _separation()
+		result += _separation_cache * speed * separation_strength * 0.5
+	return result
+
+
 func _chase_velocity(delta: float) -> Vector2:
+	if is_lured():
+		return _lure_velocity()
+	_lure = null
 	var to_target := target.global_position - global_position
 	var dist := to_target.length()
 

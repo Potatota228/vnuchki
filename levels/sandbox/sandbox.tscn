@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://ui/damage_flash.tscn" id="7_flash"]
 [ext_resource type="PackedScene" path="res://ui/hp_hud.tscn" id="8_hp"]
 [ext_resource type="PackedScene" path="res://ui/end_screen.tscn" id="9_death"]
+[ext_resource type="PackedScene" path="res://ui/pie_hud.tscn" id="20_pies"]
 
 [node name="Sandbox" type="Node2D" unique_id=1714682507]
 script = ExtResource("1_sandbox")
@@ -38,5 +39,7 @@ offset_bottom = 190.0
 [node name="StreakHUD" parent="." unique_id=1115191604 instance=ExtResource("5_hud")]
 
 [node name="HpHUD" parent="." unique_id=211677216 instance=ExtResource("8_hp")]
+
+[node name="PieHUD" parent="." instance=ExtResource("20_pies")]
 
 [node name="EndScreen" parent="." unique_id=1456124801 instance=ExtResource("9_death")]

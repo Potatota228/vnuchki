@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://actors/grandma/grandma.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://actors/pies/meat_pie.tscn" id="2_meat"]
+[ext_resource type="PackedScene" path="res://actors/pies/cabbage_pie.tscn" id="3_cabbage"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
 radius = 10.0
@@ -10,6 +12,8 @@ collision_layer = 1
 collision_mask = 6
 motion_mode = 1
 script = ExtResource("1_script")
+meat_pie_scene = ExtResource("2_meat")
+cabbage_pie_scene = ExtResource("3_cabbage")
 
 [node name="Visual" type="Node2D" parent="."]
 

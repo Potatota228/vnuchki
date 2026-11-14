@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://ui/hp_hud.tscn" id="13_hp"]
 [ext_resource type="PackedScene" path="res://ui/end_screen.tscn" id="14_end"]
 [ext_resource type="PackedScene" path="res://ui/pie_hud.tscn" id="20_pies"]
+[ext_resource type="PackedScene" path="res://world/cane_pickup.tscn" id="21_cane"]
 
 [sub_resource type="StyleBoxFlat" id="BossBg"]
 bg_color = Color(0.08, 0.06, 0.05, 0.85)
@@ -31,6 +32,10 @@ bg_color = Color(0.62, 0.78, 0.2, 1)
 script = ExtResource("1_level")
 heal_scene = ExtResource("7_heal")
 boss_scene = ExtResource("8_boss")
+next_level_path = "res://levels/level_02/level_02.tscn"
+starting_pickup_path = NodePath("Entities/CanePickup")
+pickup_hint = "Подбери клюку и мясной пирог в центре"
+ready_hint = "Атака: ЛКМ / RT / X · Мясной пирог: Q / LB"
 
 [node name="Floor" type="Node2D" parent="." unique_id=711410135]
 script = ExtResource("2_grid")
@@ -51,6 +56,13 @@ wanderers_enabled = false
 y_sort_enabled = true
 
 [node name="Grandma" parent="Entities" unique_id=195680097 instance=ExtResource("4_grandma")]
+position = Vector2(0, 180)
+has_cane = false
+has_meat_pie = false
+has_cabbage_pie = false
+
+[node name="CanePickup" parent="Entities" instance=ExtResource("21_cane")]
+grants_meat_pie = true
 
 [node name="Compass" type="Node2D" parent="Entities" unique_id=2105312950]
 script = ExtResource("9_compass")
@@ -72,9 +84,9 @@ layer = 5
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -260.0
+offset_left = -400.0
 offset_top = 14.0
-offset_right = 260.0
+offset_right = 400.0
 offset_bottom = 46.0
 grow_horizontal = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)

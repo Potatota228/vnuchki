@@ -8,6 +8,16 @@ signal hp_changed(hp: int, max_hp: int)
 signal bitten
 signal died
 signal pie_thrown(kind: StringName)
+signal cane_equipped
+
+const NEEDLE_SCENE := preload("res://actors/needle/needle.tscn")
+
+@export_group("Спицы")
+@export var has_needles: bool = false
+@export var needle_damage: int = 25
+@export var needle_cooldown: float = 0.35
+
+var _needle_left: float = 0.0
 
 @export_group("Движение")
 @export var move_speed: float = 160.0
@@ -27,6 +37,7 @@ signal pie_thrown(kind: StringName)
 @export var blink_speed: float = 16.0 ## миганий в секунду во время неуязвимости
 
 @export_group("Удар клюкой")
+@export var has_cane: bool = true
 ## Урон каждому зомби в дуге: свой случайный ролл, потом × множитель стрика.
 @export var damage_min: int = 15
 @export var damage_max: int = 30
@@ -45,6 +56,8 @@ signal pie_thrown(kind: StringName)
 			_rebuild_arc()
 
 @export_group("Пирожки")
+@export var has_meat_pie: bool = true
+@export var has_cabbage_pie: bool = true
 @export var meat_pie_scene: PackedScene
 @export var cabbage_pie_scene: PackedScene
 @export var meat_pie_cooldown: float = 12.0
@@ -101,6 +114,7 @@ func _ready() -> void:
 	Streak.level_changed.connect(_on_streak_level_changed)
 	_rebuild_arc()
 	_arc.default_color = _idle_color()
+	_arc.visible = has_cane
 
 
 func _input(event: InputEvent) -> void:
@@ -119,12 +133,14 @@ func _set_gamepad_mode(value: bool) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("attack"):
+	if event.is_action_pressed("attack") and has_cane:
 		_buffer_left = attack_buffer_time
 	elif event.is_action_pressed("throw_meat"):
 		_throw_meat()
 	elif event.is_action_pressed("throw_cabbage"):
 		_drop_cabbage()
+	elif event.is_action_pressed("shoot_needle"):
+		_shoot_needle()
 
 
 func _physics_process(delta: float) -> void:
@@ -138,10 +154,13 @@ func _physics_process(delta: float) -> void:
 	_aim_pivot.rotation = aim.angle()
 
 	_cooldown_left = maxf(_cooldown_left - delta, 0.0)
+	_needle_left = maxf(_needle_left - delta, 0.0)
+	if Input.is_action_pressed("shoot_needle"):
+		_shoot_needle()
 	_meat_left = maxf(_meat_left - delta, 0.0)
 	_cabbage_left = maxf(_cabbage_left - delta, 0.0)
 	_buffer_left = maxf(_buffer_left - delta, 0.0)
-	if _busy:
+	if _busy or not has_cane:
 		_buffer_left = 0.0
 	if _buffer_left > 0.0 and _cooldown_left <= 0.0:
 		_buffer_left = 0.0
@@ -174,8 +193,31 @@ func _can_throw() -> bool:
 	return not _dead and not _busy
 
 
+func has_pie(kind: StringName) -> bool:
+	return has_meat_pie if kind == &"meat" else has_cabbage_pie
+
+
+func equip_cane() -> void:
+	if has_cane or _dead:
+		return
+	has_cane = true
+	_buffer_left = 0.0
+	_arc.visible = true
+	cane_equipped.emit()
+
+
+func _shoot_needle() -> void:
+	if not has_needles or not _can_throw() or _needle_left > 0.0:
+		return
+	var needle := NEEDLE_SCENE.instantiate()
+	get_parent().add_child(needle)
+	needle.launch(global_position, get_aim_direction(), needle_damage)
+	_needle_left = needle_cooldown
+	Sfx.play_swing()
+
+
 func _throw_meat() -> void:
-	if not _can_throw() or _meat_left > 0.0 or meat_pie_scene == null:
+	if not has_meat_pie or not _can_throw() or _meat_left > 0.0 or meat_pie_scene == null:
 		return
 	var target := global_position + get_aim_direction() * throw_range_gamepad
 	if not _using_gamepad:
@@ -192,7 +234,7 @@ func _throw_meat() -> void:
 
 
 func _drop_cabbage() -> void:
-	if not _can_throw() or _cabbage_left > 0.0 or cabbage_pie_scene == null:
+	if not has_cabbage_pie or not _can_throw() or _cabbage_left > 0.0 or cabbage_pie_scene == null:
 		return
 	var pie := cabbage_pie_scene.instantiate() as Node2D
 	get_parent().add_child(pie)
@@ -315,6 +357,8 @@ func get_arc_angle_deg() -> float:
 
 
 func _attack(dir: Vector2) -> void:
+	if not has_cane or _dead or _busy:
+		return
 	var radius := get_arc_radius()
 	var half_angle := deg_to_rad(get_arc_angle_deg()) * 0.5
 	var damage_mult := Streak.get_damage_mult()
@@ -339,6 +383,8 @@ func _attack(dir: Vector2) -> void:
 		elif hurt_pos == null:
 			hurt_pos = zombie.global_position
 
+	if hits > 0:
+		Streak.register_hit()
 	_flash_arc()
 	_play_juice(hits, kills)
 	Sfx.play_swing()

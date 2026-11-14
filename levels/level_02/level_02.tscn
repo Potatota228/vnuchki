@@ -1,0 +1,125 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://dfw8xk7lxp7qd" path="res://levels/level_01/level.gd" id="1_level"]
+[ext_resource type="Script" uid="uid://c1to6lk7fs6jr" path="res://levels/sandbox/iso_grid.gd" id="2_grid"]
+[ext_resource type="Script" uid="uid://by06gmrd0ym1s" path="res://world/arena.gd" id="3_arena"]
+[ext_resource type="PackedScene" path="res://actors/grandma/grandma.tscn" id="4_grandma"]
+[ext_resource type="Script" uid="uid://cv1v7yw51c3l7" path="res://levels/zombie_spawner.gd" id="5_spawner"]
+[ext_resource type="PackedScene" uid="uid://b2fmbrsbdmkiu" path="res://actors/zombie/zombie.tscn" id="6_zombie"]
+[ext_resource type="PackedScene" path="res://world/heal_pickup.tscn" id="7_heal"]
+[ext_resource type="PackedScene" path="res://actors/boss/boss.tscn" id="8_boss"]
+[ext_resource type="Script" uid="uid://c506vaugcsd0r" path="res://levels/level_01/compass_arrow.gd" id="9_compass"]
+[ext_resource type="PackedScene" path="res://ui/world_grade.tscn" id="10_grade"]
+[ext_resource type="PackedScene" path="res://ui/damage_flash.tscn" id="11_flash"]
+[ext_resource type="PackedScene" path="res://ui/streak_hud.tscn" id="12_streak"]
+[ext_resource type="PackedScene" path="res://ui/hp_hud.tscn" id="13_hp"]
+[ext_resource type="PackedScene" path="res://ui/end_screen.tscn" id="14_end"]
+[ext_resource type="PackedScene" path="res://ui/pie_hud.tscn" id="20_pies"]
+[ext_resource type="PackedScene" path="res://world/needles_pickup.tscn" id="21_needles"]
+
+[sub_resource type="StyleBoxFlat" id="BossBg"]
+bg_color = Color(0.08, 0.06, 0.05, 0.85)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="BossFill"]
+bg_color = Color(0.62, 0.78, 0.2, 1)
+
+[node name="Level02" type="Node2D" unique_id=1288549895]
+script = ExtResource("1_level")
+heal_scene = ExtResource("7_heal")
+boss_scene = ExtResource("8_boss")
+level_number = 2
+starting_pickup_path = NodePath("Entities/NeedlesPickup")
+pickup_hint = "Подбери спицы и капустный пирог впереди"
+ready_hint = "Спицы: ПКМ · Мясной пирог: Q / LB · Капустный: E / RB"
+
+[node name="Floor" type="Node2D" parent="." unique_id=711410135]
+script = ExtResource("2_grid")
+half_extent = 26
+decor_count = 700
+
+[node name="Arena" type="Node2D" parent="." unique_id=38961058]
+script = ExtResource("3_arena")
+
+[node name="Spawner" type="Node" parent="." unique_id=2062672049]
+script = ExtResource("5_spawner")
+zombie_scene = ExtResource("6_zombie")
+entities_path = NodePath("../Entities")
+front_spread_deg = 180.0
+wanderers_enabled = false
+
+[node name="Entities" type="Node2D" parent="." unique_id=1640835924]
+y_sort_enabled = true
+
+[node name="Grandma" parent="Entities" unique_id=195680097 instance=ExtResource("4_grandma")]
+position = Vector2(0, 180)
+has_cane = true
+has_meat_pie = true
+has_cabbage_pie = false
+
+[node name="NeedlesPickup" parent="Entities" instance=ExtResource("21_needles")]
+position = Vector2(0, 80)
+
+[node name="Compass" type="Node2D" parent="Entities" unique_id=2105312950]
+script = ExtResource("9_compass")
+
+[node name="WorldGrade" parent="." unique_id=1890485554 instance=ExtResource("10_grade")]
+
+[node name="DamageFlash" parent="." unique_id=527742951 instance=ExtResource("11_flash")]
+
+[node name="StreakHUD" parent="." unique_id=674020003 instance=ExtResource("12_streak")]
+
+[node name="HpHUD" parent="." unique_id=398038276 instance=ExtResource("13_hp")]
+
+[node name="PieHUD" parent="." unique_id=64921134 instance=ExtResource("20_pies")]
+
+[node name="LevelHUD" type="CanvasLayer" parent="." unique_id=66023442]
+layer = 5
+
+[node name="WaveLabel" type="Label" parent="LevelHUD" unique_id=2082470533]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -400.0
+offset_top = 14.0
+offset_right = 400.0
+offset_bottom = 46.0
+grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 24
+text = "Приготовься…"
+horizontal_alignment = 1
+
+[node name="BossBar" type="ProgressBar" parent="LevelHUD" unique_id=325611659]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -220.0
+offset_top = 52.0
+offset_right = 220.0
+offset_bottom = 68.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("BossBg")
+theme_override_styles/fill = SubResource("BossFill")
+show_percentage = false
+
+[node name="DebugLabel" type="Label" parent="LevelHUD" unique_id=102998936]
+modulate = Color(1, 1, 1, 0.6)
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -30.0
+offset_right = 700.0
+offset_bottom = -8.0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 13
+
+[node name="EndScreen" parent="." unique_id=277560676 instance=ExtResource("14_end")]
+

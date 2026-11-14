@@ -22,30 +22,34 @@ signal burned
 @export var damage_mult_per_step: float = 1.35
 
 @export_group("Затухание")
-## Сколько секунд без убийств до начала утечки.
+## Сколько секунд без попаданий клюкой до начала утечки.
 @export var decay_delay: float = 2.0
 ## Скорость утечки полосы, убийств в секунду.
 @export var drain_per_second: float = 6.0
 
 var value: float = 0.0
 var level: int = 0
-var time_since_kill: float = 0.0
+var time_since_hit: float = 0.0
 
 
 func add_kill(count: int = 1) -> void:
-	time_since_kill = 0.0
 	_set_value(value + count)
+
+
+## Попадание клюкой поддерживает стрик, даже если зомби выжил.
+func register_hit() -> void:
+	time_since_hit = 0.0
 
 
 ## Укус: стрик сгорает. fraction = 1 — целиком, 0.5 — пополам.
 func burn(fraction: float = 1.0) -> void:
-	time_since_kill = 0.0
+	time_since_hit = 0.0
 	_set_value(value * (1.0 - clampf(fraction, 0.0, 1.0)))
 	burned.emit()
 
 
 func reset() -> void:
-	time_since_kill = 0.0
+	time_since_hit = 0.0
 	_set_value(0.0)
 
 
@@ -53,8 +57,8 @@ func _physics_process(delta: float) -> void:
 	# Физическое время масштабируется, поэтому во время хитстопа стрик не утекает.
 	if value <= 0.0:
 		return
-	time_since_kill += delta
-	if time_since_kill >= decay_delay:
+	time_since_hit += delta
+	if time_since_hit >= decay_delay:
 		_set_value(maxf(value - drain_per_second * delta, 0.0))
 
 

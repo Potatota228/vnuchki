@@ -1,9 +1,9 @@
 extends Node2D
-## Уровень 1: арена-ромб за забором, 4 запертые калитки, зомби лезут со всех сторон волнами.
+## Общая логика уровней: арена, волны, стартовый предмет и выход через калитку.
 ## Волна зачищена → пауза → следующая. На каждую волну появляются 1–2 аптечки.
-## После последней волны у случайной калитки появляется босс, и калитка открывается;
-## стрелка-компас показывает на неё.
-## Концовки: вышла в калитку, босс убит — хорошая; босс жив — сомнительная; HP 0 — плохая.
+## После последней волны у случайной калитки появляется босс.
+## На промежуточном уровне победа открывает переход; на последнем можно сбежать раньше.
+## Стрелка показывает выход. На последнем уровне концовка зависит от победы над боссом.
 ## Отладка (только из редактора): [N] — добить волну, [H] — лечить, [K] — убить всех зомби.
 
 @export_group("Волны")
@@ -24,7 +24,14 @@ extends Node2D
 @export var boss_spawn_inset: float = 160.0 ## насколько вглубь поля от калитки
 @export var debug_keys: bool = true
 
-enum State { PAUSE, WAVE, BOSS, ENDED }
+@export_group("Прохождение")
+@export var level_number: int = 1
+@export_file("*.tscn") var next_level_path: String = ""
+@export var starting_pickup_path: NodePath
+@export var pickup_hint: String = "Подойди к клюке в центре, чтобы подобрать её"
+@export var ready_hint: String = "Клюка подобрана! Атака: ЛКМ / RT / X"
+
+enum State { PICKUP, PAUSE, WAVE, BOSS, ENDED }
 
 var state: State = State.PAUSE
 var wave: int = 0 ## номер текущей/последней начатой волны (1..N)
@@ -47,11 +54,22 @@ var _exit_gate: int = -1
 func _ready() -> void:
 	Streak.reset()
 	_timer = first_wave_delay
+	var starting_pickup := get_node_or_null(starting_pickup_path)
+	if starting_pickup != null:
+		state = State.PICKUP
+		starting_pickup.collected.connect(_on_starting_pickup_collected)
 	_arena.exit_reached.connect(_on_exit_reached)
 	_grandma.died.connect(func(): state = State.ENDED)
 	_boss_bar.visible = false
 	_debug_label.visible = debug_keys and OS.is_debug_build()
 	_update_hud()
+
+
+func _on_starting_pickup_collected() -> void:
+	if state == State.PICKUP:
+		state = State.PAUSE
+		_timer = first_wave_delay
+		_update_hud()
 
 
 func _process(delta: float) -> void:
@@ -108,8 +126,9 @@ func _spawn_heals() -> void:
 func _start_boss() -> void:
 	state = State.BOSS
 	_exit_gate = randi() % Arena.GATE_COUNT
-	_arena.open_gate(_exit_gate)
-	_compass.target = _arena.gate_position(_exit_gate)
+	if next_level_path.is_empty():
+		_arena.open_gate(_exit_gate)
+		_compass.target = _arena.gate_position(_exit_gate)
 	_boss = boss_scene.instantiate() as Boss
 	_entities.add_child(_boss)
 	_boss.global_position = _arena.gate_position(_exit_gate) + _arena.gate_inward(_exit_gate) * boss_spawn_inset
@@ -130,33 +149,56 @@ func _on_boss_hp_changed(hp: int, max_hp: int) -> void:
 func _on_boss_died(_z: Zombie) -> void:
 	_boss_dead = true
 	_boss_bar.visible = false
+	_arena.open_gate(_exit_gate)
+	_compass.target = _arena.gate_position(_exit_gate)
 
 
 func _on_exit_reached(gate: int) -> void:
 	if state == State.ENDED or _grandma.is_dead() or gate != _exit_gate:
 		return
+	if not next_level_path.is_empty() and not _boss_dead:
+		return
 	state = State.ENDED
 	_grandma.set_busy(true)
 	_compass.target = null
+	if not next_level_path.is_empty():
+		_go_to_next_level.call_deferred()
+		return
 	if _boss_dead:
 		_end_screen.show_screen("Оба внука спасены!", "Хорошая концовка")
 	else:
 		_end_screen.show_screen("Бабка сбежала…", "Босс утащил одного внука. Сомнительная концовка")
 
 
+func _go_to_next_level() -> void:
+	var error := get_tree().change_scene_to_file(next_level_path)
+	if error != OK:
+		push_error("Не удалось открыть уровень: " + next_level_path)
+		state = State.BOSS
+		_grandma.set_busy(false)
+		_compass.target = _arena.gate_position(_exit_gate)
+
+
 func _update_hud() -> void:
 	match state:
+		State.PICKUP:
+			_wave_label.text = pickup_hint
 		State.PAUSE:
 			if wave == 0:
-				_wave_label.text = "Приготовься…"
+				_wave_label.text = ready_hint
 			else:
 				_wave_label.text = "Волна %d / %d через %d" % [wave + 1, wave_sizes.size(), ceili(_timer)]
 		State.WAVE:
 			_wave_label.text = "Волна %d / %d" % [wave, wave_sizes.size()]
 		State.BOSS:
-			_wave_label.text = "Босс повержен — к калитке!" if _boss_dead else "БОСС  ·  калитка открыта"
+			if _boss_dead:
+				_wave_label.text = "Босс повержен — к калитке!"
+			else:
+				_wave_label.text = "БОСС  ·  калитка открыта" if next_level_path.is_empty() else "Победи босса, чтобы открыть калитку"
 		State.ENDED:
 			_wave_label.text = ""
+	if state != State.ENDED:
+		_wave_label.text = "Уровень %d · %s" % [level_number, _wave_label.text]
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -36,9 +36,17 @@ func _draw_slots() -> void:
 	var pad := _grandma.is_using_gamepad()
 	_draw_slot(Vector2(slot_radius + 4, slot_radius + 4), &"meat", meat_color, "LB" if pad else "Q")
 	_draw_slot(Vector2(slot_radius * 3 + 16, slot_radius + 4), &"cabbage", cabbage_color, "RB" if pad else "E")
+	if _grandma.has_needles:
+		var pos := Vector2(slot_radius * 5 + 28, slot_radius + 4)
+		_canvas.draw_line(pos + Vector2(-12, 12), pos + Vector2(12, -12), Color(0.8, 0.92, 1), 3.0, true)
+		_canvas.draw_line(pos + Vector2(12, 12), pos + Vector2(-12, -12), Color(0.8, 0.92, 1), 3.0, true)
+		_canvas.draw_string_outline(ThemeDB.fallback_font, pos + Vector2(-20, slot_radius + 18), "ПКМ", HORIZONTAL_ALIGNMENT_CENTER, 40, 14, 4, Color.BLACK)
+		_canvas.draw_string(ThemeDB.fallback_font, pos + Vector2(-20, slot_radius + 18), "ПКМ", HORIZONTAL_ALIGNMENT_CENTER, 40, 14, Color.WHITE)
 
 
 func _draw_slot(c: Vector2, kind: StringName, color: Color, key: String) -> void:
+	if not _grandma.has_pie(kind):
+		return
 	var ratio := _grandma.get_pie_cooldown_ratio(kind)
 	var flash: float = _flash[kind]
 	_canvas.draw_circle(c, slot_radius + 3.0 + flash * 6.0, Color(0, 0, 0, 0.6))

@@ -14,7 +14,7 @@ func _run() -> void:
 	var grandma := first.get_node("Entities/Grandma") as Grandma
 	assert(not grandma.has_meat_pie and not grandma.has_cabbage_pie)
 	first.get_node("Entities/CanePickup")._on_body_entered(grandma)
-	assert(grandma.has_cane and grandma.has_meat_pie and not grandma.has_cabbage_pie)
+	assert(grandma.has_cane and grandma.has_cabbage_pie and not grandma.has_meat_pie)
 	assert(not grandma.has_needles)
 	first.queue_free()
 	await get_tree().process_frame
@@ -24,7 +24,7 @@ func _run() -> void:
 	second.set_process(false)
 	grandma = second.get_node("Entities/Grandma") as Grandma
 	grandma.set_physics_process(false)
-	assert(grandma.has_meat_pie and not grandma.has_cabbage_pie and not grandma.has_needles)
+	assert(grandma.has_cane and grandma.has_cabbage_pie and not grandma.has_meat_pie and not grandma.has_needles)
 	var entities: Node = second.get_node("Entities")
 	grandma._shoot_needle()
 	assert(_needles(entities).is_empty())

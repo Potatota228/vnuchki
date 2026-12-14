@@ -48,9 +48,13 @@ func burn(fraction: float = 1.0) -> void:
 	burned.emit()
 
 
+func set_value(new_value: float) -> void:
+	register_hit()
+	_set_value(new_value)
+
+
 func reset() -> void:
-	time_since_hit = 0.0
-	_set_value(0.0)
+	set_value(0.0)
 
 
 func _physics_process(delta: float) -> void:

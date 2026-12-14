@@ -1,0 +1,144 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/admin_menu.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="PanelStyle"]
+content_margin_left = 28.0
+content_margin_top = 23.0
+content_margin_right = 28.0
+content_margin_bottom = 24.0
+bg_color = Color(0.11, 0.085, 0.14, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.47, 0.36, 0.56, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+[node name="AdminMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 30
+script = ExtResource("1_script")
+
+[node name="Overlay" type="ColorRect" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.028, 0.021, 0.035, 0.79)
+
+[node name="Center" type="CenterContainer" parent="Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Overlay/Center"]
+layout_mode = 2
+custom_minimum_size = Vector2(464, 0)
+theme_override_styles/panel = SubResource("PanelStyle")
+
+[node name="Rows" type="VBoxContainer" parent="Overlay/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Overlay/Center/Panel/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 27
+text = "Админ-меню"
+
+[node name="Status" type="HBoxContainer" parent="Overlay/Center/Panel/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Heal" type="Button" parent="Overlay/Center/Panel/Rows/Status"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 40)
+size_flags_horizontal = 3
+text = "Восстановить здоровье"
+
+[node name="GodMode" type="CheckButton" parent="Overlay/Center/Panel/Rows/Status"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Бессмертие"
+
+[node name="Divider" type="HSeparator" parent="Overlay/Center/Panel/Rows"]
+layout_mode = 2
+
+[node name="WaveRow" type="HBoxContainer" parent="Overlay/Center/Panel/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="WaveTitle" type="Label" parent="Overlay/Center/Panel/Rows/WaveRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(76, 0)
+text = "Волна"
+
+[node name="Wave" type="OptionButton" parent="Overlay/Center/Panel/Rows/WaveRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(148, 36)
+size_flags_horizontal = 3
+
+[node name="WaveJump" type="Button" parent="Overlay/Center/Panel/Rows/WaveRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(110, 0)
+text = "Перейти"
+
+[node name="LevelRow" type="HBoxContainer" parent="Overlay/Center/Panel/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LevelTitle" type="Label" parent="Overlay/Center/Panel/Rows/LevelRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(76, 0)
+text = "Уровень"
+
+[node name="Level" type="OptionButton" parent="Overlay/Center/Panel/Rows/LevelRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(148, 36)
+size_flags_horizontal = 3
+
+[node name="LevelJump" type="Button" parent="Overlay/Center/Panel/Rows/LevelRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(110, 0)
+text = "Перейти"
+
+[node name="StreakRow" type="HBoxContainer" parent="Overlay/Center/Panel/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="StreakTitle" type="Label" parent="Overlay/Center/Panel/Rows/StreakRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(76, 0)
+text = "Стрик"
+
+[node name="StreakValue" type="SpinBox" parent="Overlay/Center/Panel/Rows/StreakRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(148, 36)
+size_flags_horizontal = 3
+
+[node name="SetStreak" type="Button" parent="Overlay/Center/Panel/Rows/StreakRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(110, 0)
+text = "Установить"
+
+[node name="Resume" type="Button" parent="Overlay/Center/Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 42)
+text = "Продолжить"

@@ -7,6 +7,7 @@ extends Node
 ##   пока не заметят бабку, потом бросаются всей группой.
 
 @export var zombie_scene: PackedScene
+@export var ranged_zombie_scene: PackedScene
 @export var entities_path: NodePath
 
 @export_group("Толпы")
@@ -28,7 +29,9 @@ extends Node
 ## Не спавнить бродяг, если зомби на уровне уже больше.
 @export var max_zombies_for_wanderers: int = 200
 
-var _pending: int = 0
+var _pending_melee: int = 0
+var _pending_ranged: int = 0
+var _next_ranged: bool = true
 var _spawn_acc: float = 0.0
 var _wander_timer: float = 0.0
 var _road: Road
@@ -45,30 +48,50 @@ func _ready() -> void:
 
 
 func _find_refs() -> void:
+	if not is_inside_tree():
+		return
 	_road = get_tree().get_first_node_in_group("road") as Road
 	_grandma = get_tree().get_first_node_in_group("player") as Grandma
 
 
 ## Ещё выпускает толпу (не все зомби вышли).
 func is_spawning() -> bool:
-	return _pending > 0
+	return _pending_melee > 0 or _pending_ranged > 0
 
 
 ## Выпустить толпу из count зомби (потоком, за экраном).
-func spawn_crowd(count: int) -> void:
-	_pending += count
-	Sfx.play_crowd_roar(count)
+func spawn_crowd(melee: int, ranged: int = 0) -> void:
+	_pending_melee += melee
+	if ranged_zombie_scene != null:
+		_pending_ranged += ranged
+	elif ranged > 0:
+		push_error("Для волны со стрелками спавнеру нужна сцена стрелка.")
+	Sfx.play_crowd_roar(melee + ranged)
+
+
+func clear_pending() -> void:
+	_pending_melee = 0
+	_pending_ranged = 0
+	_next_ranged = true
+	_spawn_acc = 0.0
 
 
 func _process(delta: float) -> void:
 	if _grandma == null or _grandma.is_dead():
 		return
-	if _pending > 0:
+	if is_spawning():
 		_spawn_acc += delta * spawn_rate
-		while _spawn_acc >= 1.0 and _pending > 0:
+		while _spawn_acc >= 1.0 and is_spawning():
 			_spawn_acc -= 1.0
-			_pending -= 1
-			_spawn_chaser(_offscreen_point(_forward()))
+			var pos := _offscreen_point(_forward())
+			if _pending_ranged > 0 and (_next_ranged or _pending_melee == 0):
+				_pending_ranged -= 1
+				_next_ranged = false
+				_spawn_zombie(pos, ranged_zombie_scene)
+			else:
+				_pending_melee -= 1
+				_next_ranged = true
+				_spawn_zombie(pos, zombie_scene)
 	else:
 		_spawn_acc = 0.0
 	if wanderers_enabled:
@@ -98,15 +121,11 @@ func _offscreen_point(forward: Vector2) -> Vector2:
 	return center + dir * (minf(tx, ty) + randf_range(offscreen_margin_min, offscreen_margin_max))
 
 
-func _spawn_zombie(pos: Vector2) -> Zombie:
-	var zombie := zombie_scene.instantiate() as Zombie
+func _spawn_zombie(pos: Vector2, scene: PackedScene) -> Zombie:
+	var zombie := scene.instantiate() as Zombie
 	zombie.position = _entities.to_local(pos)
 	_entities.add_child(zombie)
 	return zombie
-
-
-func _spawn_chaser(pos: Vector2) -> void:
-	_spawn_zombie(pos)
 
 
 func _try_spawn_wanderers() -> void:
@@ -123,7 +142,8 @@ func _try_spawn_wanderers() -> void:
 		return
 	var pack: Array = []
 	for i in randi_range(wander_group_min, wander_group_max):
-		var zombie := _spawn_zombie(center + Vector2(randf_range(-45, 45), randf_range(-30, 30)))
+		var offset_in_pack := Vector2(randf_range(-45, 45), randf_range(-30, 30))
+		var zombie := _spawn_zombie(center + offset_in_pack, zombie_scene)
 		pack.append(zombie)
 	for zombie in pack:
 		(zombie as Zombie).start_wandering(pack)

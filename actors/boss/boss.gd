@@ -1,27 +1,31 @@
 class_name Boss
 extends Zombie
-## Босс у выхода. Наследник зомби: бабка бьёт его той же дугой, урон × множитель стрика.
-## Медленно идёт на бабку; подойдя, замахивается (зона на земле, замах читается заранее)
+## Босс вырывается из земли рядом с бабкой, затем атакует по площади.
+## Преследует бабку; подойдя, замахивается (зона на земле, замах читается заранее)
 ## и бьёт по площади. От ударов бабки на миг вздрагивает, отбрасывания нет.
 ## Смерть драматичная: долгий хитстоп, сильная тряска, много брызг.
 
 signal hp_changed(hp: int, max_hp: int)
 
 @export_group("Босс")
-@export var slam_trigger_distance: float = 120.0 ## с какого расстояния начинает замах
+@export var slam_trigger_distance: float = 105.0 ## с какого расстояния начинает замах
 @export var slam_windup: float = 0.8 ## замах — время увернуться
 @export var slam_radius: float = 115.0
+@export_range(1, 10) var slam_damage: int = 4
 @export var slam_recover: float = 0.6 ## после удара стоит, можно бить безнаказанно
 @export var slam_cooldown: float = 1.2
 @export var flinch_time: float = 0.12 ## вздрагивание от удара бабки
 @export var zone_color: Color = Color(1.0, 0.6, 0.1, 0.45) ## не красный: красный = урон по бабке
 @export var death_splatters: int = 8
+@export_range(0.1, 3.0) var emergence_duration: float = 1.15
 
 enum Slam { NONE, WINDUP, RECOVER }
 var _slam: Slam = Slam.NONE
 var _slam_left: float = 0.0
 var _slam_cooldown_left: float = 0.0
 var _flinch_left: float = 0.0
+var _emergence_left: float = 0.0
+var _emergence_layer: int = 0
 
 
 func _ready() -> void:
@@ -40,14 +44,34 @@ func is_attacking() -> bool:
 	return _slam == Slam.WINDUP
 
 
+func can_bite() -> bool:
+	return false
+
+
+func is_alive() -> bool:
+	return _alive and _emergence_left <= 0.0
+
+
+func begin_emergence() -> void:
+	_emergence_left = emergence_duration
+	_emergence_layer = collision_layer
+	collision_layer = 0
+	_visual.hide()
+	queue_redraw()
+
+
 func _physics_process(delta: float) -> void:
 	if not _alive:
 		return
+	if _emergence_left > 0.0:
+		_update_emergence(delta)
+		return
+	var grandma := target as Grandma
+	if not is_instance_valid(grandma) or grandma.is_dead() or grandma.is_busy():
+		return
 	_slam_cooldown_left -= delta
 	var desired := Vector2.ZERO
-	var to_target := Vector2.ZERO
-	if is_instance_valid(target):
-		to_target = target.global_position - global_position
+	var to_target := grandma.global_position - global_position
 	match _slam:
 		Slam.NONE:
 			if _flinch_left > 0.0:
@@ -75,6 +99,22 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
+func _update_emergence(delta: float) -> void:
+	_emergence_left = maxf(_emergence_left - delta, 0.0)
+	var progress := 1.0 - _emergence_left / emergence_duration
+	var rise := smoothstep(0.35, 0.87, progress)
+	if rise > 0.0:
+		if not _visual.visible:
+			JuiceFX.add_trauma(0.42)
+			Sfx.play_zombie_attack(global_position)
+		_visual.show()
+		_visual.scale = Vector2(1.0 + sin(rise * PI) * 0.25, rise)
+	if _emergence_left <= 0.0:
+		collision_layer = _emergence_layer
+		_slam_cooldown_left = 0.45
+	queue_redraw()
+
+
 func _do_slam() -> void:
 	_slam = Slam.RECOVER
 	_slam_left = slam_recover
@@ -86,12 +126,12 @@ func _do_slam() -> void:
 	Sfx.play_zombie_attack(global_position)
 	var grandma := target as Grandma
 	if grandma and global_position.distance_to(grandma.global_position) <= slam_radius:
-		grandma.take_bite(global_position)
+		grandma.take_slam(slam_damage)
 
 
 ## Удар бабки по боссу: без отбрасывания, только вздрагивание.
 func hit(damage: int, from_pos: Vector2) -> bool:
-	if not _alive:
+	if not is_alive():
 		return false
 	hp -= damage
 	hp_changed.emit(maxi(hp, 0), max_hp)
@@ -121,15 +161,31 @@ func _boss_die(dir: Vector2) -> void:
 
 
 func _draw() -> void:
+	if _emergence_left > 0.0:
+		_draw_emergence(1.0 - _emergence_left / emergence_duration)
 	if _slam == Slam.WINDUP:
 		var k := 1.0 - _slam_left / slam_windup
 		var col := zone_color
 		col.a *= 0.4 + 0.6 * k
-		# Изометрический круг (сплюснут вдвое по вертикали), заполняется к моменту удара.
-		draw_colored_polygon(_iso_circle(slam_radius * k), col)
-		var outline := _iso_circle(slam_radius)
-		outline.append(outline[0])
-		draw_polyline(outline, Color(zone_color, 0.9), 3.0, true)
+		# Предупреждение совпадает с радиусом, по которому проверяется урон.
+		draw_circle(Vector2.ZERO, slam_radius * k, col, true, -1.0, true)
+		draw_arc(Vector2.ZERO, slam_radius, 0.0, TAU, 48, Color(zone_color, 0.9), 3.0, true)
+
+
+func _draw_emergence(progress: float) -> void:
+	var radius := lerpf(14.0, 60.0, progress)
+	var opacity := 1.0 - smoothstep(0.78, 1.0, progress)
+	draw_colored_polygon(_iso_circle(radius), Color(0.18, 0.10, 0.05, 0.7 * opacity))
+	for i in 7:
+		var angle := TAU * i / 7.0
+		var outward := Vector2(cos(angle), sin(angle) * 0.5)
+		var crack := PackedVector2Array([outward * 8.0,
+			outward * radius * 0.56 + outward.orthogonal() * 5.0, outward * radius])
+		draw_polyline(crack, Color(0.79, 0.54, 0.29, opacity), 2.5, true)
+		var jump := clampf((progress - 0.35) / 0.65, 0.0, 1.0)
+		if jump > 0.0:
+			var dirt := outward * (25.0 + jump * 55.0) + Vector2.UP * sin(jump * PI) * (24.0 + (i % 3) * 9.0)
+			draw_circle(dirt, 4.0 - jump * 2.0, Color(0.65, 0.43, 0.23, opacity), true, -1.0, true)
 
 
 func _iso_circle(r: float) -> PackedVector2Array:

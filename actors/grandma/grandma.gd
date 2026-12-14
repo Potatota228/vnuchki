@@ -5,6 +5,7 @@ extends CharacterBody2D
 
 signal attacked(direction: Vector2, hits: int, kills: int)
 signal hp_changed(hp: int, max_hp: int)
+signal hurt
 signal bitten
 signal died
 signal pie_thrown(kind: StringName)
@@ -94,6 +95,7 @@ var _using_gamepad: bool = false ## последним трогали геймп
 var _cooldown_left: float = 0.0
 var _buffer_left: float = 0.0
 var _arc_tween: Tween
+var immortal: bool = false
 var hp: int
 var _invuln_left: float = 0.0
 var _dead: bool = false
@@ -168,7 +170,7 @@ func _physics_process(delta: float) -> void:
 		_attack(aim)
 
 	_update_invulnerability(delta)
-	if _invuln_left <= 0.0:
+	if not immortal and _invuln_left <= 0.0:
 		_check_bites()
 
 
@@ -260,20 +262,35 @@ func is_busy() -> bool:
 
 ## Укус: −1 HP, стрик сгорает, вспышка, звук, толпу рядом отбрасывает.
 func take_bite(from_pos: Vector2) -> void:
-	if _dead or _invuln_left > 0.0:
+	_take_damage(1, true, from_pos)
+
+
+func take_projectile_hit() -> void:
+	_take_damage(1, false, Vector2.ZERO)
+
+
+func take_slam(damage: int) -> void:
+	_take_damage(damage, false, Vector2.ZERO)
+
+
+func _take_damage(damage: int, contact_hit: bool, from_pos: Vector2) -> void:
+	if _dead or immortal or _invuln_left > 0.0:
 		return
-	hp = maxi(hp - 1, 0)
+	hp = maxi(hp - damage, 0)
 	_invuln_left = invulnerability_time
 	Streak.burn(streak_loss_on_bite)
 	JuiceFX.damage_flash()
 	JuiceFX.add_trauma(bite_shake)
 	JuiceFX.hitstop(bite_hitstop)
 	JuiceFX.rumble(1.0, 1.0, 0.25)
-	Sfx.play_bite()
-	Sfx.play_zombie_attack(from_pos)
-	_push_zombies_away()
+	if contact_hit:
+		Sfx.play_bite()
+		Sfx.play_zombie_attack(from_pos)
+		_push_zombies_away()
 	hp_changed.emit(hp, max_hp)
-	bitten.emit()
+	hurt.emit()
+	if contact_hit:
+		bitten.emit()
 	if hp <= 0:
 		_die()
 
@@ -288,7 +305,7 @@ func heal(amount: int) -> void:
 func _check_bites() -> void:
 	for node in get_tree().get_nodes_in_group("zombies"):
 		var zombie := node as Zombie
-		if zombie == null or not zombie.is_alive():
+		if zombie == null or not zombie.is_alive() or not zombie.can_bite():
 			continue
 		var reach := _body_radius + zombie.hit_radius + bite_reach
 		if global_position.distance_squared_to(zombie.global_position) <= reach * reach:

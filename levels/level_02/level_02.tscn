@@ -7,7 +7,7 @@
 [ext_resource type="Script" uid="uid://cv1v7yw51c3l7" path="res://levels/zombie_spawner.gd" id="5_spawner"]
 [ext_resource type="PackedScene" uid="uid://b2fmbrsbdmkiu" path="res://actors/zombie/zombie.tscn" id="6_zombie"]
 [ext_resource type="PackedScene" path="res://world/heal_pickup.tscn" id="7_heal"]
-[ext_resource type="PackedScene" path="res://actors/boss/boss.tscn" id="8_boss"]
+[ext_resource type="PackedScene" path="res://actors/ranged_zombie/ranged_zombie.tscn" id="22_ranged"]
 [ext_resource type="Script" uid="uid://c506vaugcsd0r" path="res://levels/level_01/compass_arrow.gd" id="9_compass"]
 [ext_resource type="PackedScene" path="res://ui/world_grade.tscn" id="10_grade"]
 [ext_resource type="PackedScene" path="res://ui/damage_flash.tscn" id="11_flash"]
@@ -31,10 +31,11 @@ bg_color = Color(0.62, 0.78, 0.2, 1)
 [node name="Level02" type="Node2D" unique_id=1288549895]
 script = ExtResource("1_level")
 heal_scene = ExtResource("7_heal")
-boss_scene = ExtResource("8_boss")
 level_number = 2
+waves = Array[Vector2i]([Vector2i(0, 4), Vector2i(0, 6), Vector2i(0, 8)])
+next_level_path = "res://levels/level_03/level_03.tscn"
 starting_pickup_path = NodePath("Entities/NeedlesPickup")
-pickup_hint = "Подберите спицы и капустный пирог впереди"
+pickup_hint = "Подберите спицы и мясной пирог впереди"
 ready_hint = "Атакуйте спицами: ПКМ · бросьте мясной пирог: Q / LB · сбросьте капустный пирог: E / RB"
 
 [node name="Floor" type="Node2D" parent="." unique_id=711410135]
@@ -48,6 +49,7 @@ script = ExtResource("3_arena")
 [node name="Spawner" type="Node" parent="." unique_id=2062672049]
 script = ExtResource("5_spawner")
 zombie_scene = ExtResource("6_zombie")
+ranged_zombie_scene = ExtResource("22_ranged")
 entities_path = NodePath("../Entities")
 front_spread_deg = 180.0
 wanderers_enabled = false
@@ -58,8 +60,8 @@ y_sort_enabled = true
 [node name="Grandma" parent="Entities" unique_id=195680097 instance=ExtResource("4_grandma")]
 position = Vector2(0, 180)
 has_cane = true
-has_meat_pie = true
-has_cabbage_pie = false
+has_meat_pie = false
+has_cabbage_pie = true
 
 [node name="NeedlesPickup" parent="Entities" instance=ExtResource("21_needles")]
 position = Vector2(0, 80)
@@ -123,18 +125,6 @@ mouse_filter = 2
 theme_override_styles/background = SubResource("BossBg")
 theme_override_styles/fill = SubResource("BossFill")
 show_percentage = false
-
-[node name="DebugLabel" type="Label" parent="LevelHUD" unique_id=102998936]
-modulate = Color(1, 1, 1, 0.6)
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 12.0
-offset_top = -30.0
-offset_right = 700.0
-offset_bottom = -8.0
-grow_vertical = 0
-theme_override_font_sizes/font_size = 13
 
 [node name="EndScreen" parent="." unique_id=277560676 instance=ExtResource("14_end")]
 

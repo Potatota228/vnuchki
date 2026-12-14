@@ -39,6 +39,7 @@ func show_screen(title: String, subtitle: String, delay: float = 0.0) -> void:
 
 
 func _on_grandma_died() -> void:
+	_retry.text = "Начать уровень заново"
 	show_screen("Бабка не дошла", "Плохая концовка", death_delay)
 
 

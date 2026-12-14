@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://actors/zombie/zombie.tscn" id="1_base"]
+[ext_resource type="Script" path="res://actors/ranged_zombie/ranged_zombie.gd" id="2_script"]
+
+[node name="RangedZombie" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+base_speed = 105.0
+speed_variance = 0.12
+runners_enabled = false
+intercept_enabled = false
+sway_enabled = false
+
+[node name="Body" parent="Visual" index="0"]
+color = Color(0.28, 0.33, 0.48, 1)
+
+[node name="Head" parent="Visual" index="1"]
+color = Color(0.7, 0.82, 0.36, 1)
+polygon = PackedVector2Array(10, -38, 6, -30, -6, -30, -10, -38, -7, -46, 7, -46)
+
+[node name="Mouth" type="Polygon2D" parent="Visual" index="2"]
+color = Color(0.22, 0.36, 0.09, 1)
+polygon = PackedVector2Array(-6, -36, 6, -36, 4, -32, -4, -32)

@@ -149,6 +149,10 @@ func is_alive() -> bool:
 	return _alive
 
 
+func can_bite() -> bool:
+	return true
+
+
 ## Пирожок с мясом: идти к нему, пока он не пропадёт.
 func lure(pie: Node2D) -> void:
 	if not _alive or _lure == pie:

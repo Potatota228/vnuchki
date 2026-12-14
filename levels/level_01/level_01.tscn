@@ -7,7 +7,6 @@
 [ext_resource type="Script" uid="uid://cv1v7yw51c3l7" path="res://levels/zombie_spawner.gd" id="5_spawner"]
 [ext_resource type="PackedScene" uid="uid://b2fmbrsbdmkiu" path="res://actors/zombie/zombie.tscn" id="6_zombie"]
 [ext_resource type="PackedScene" path="res://world/heal_pickup.tscn" id="7_heal"]
-[ext_resource type="PackedScene" path="res://actors/boss/boss.tscn" id="8_boss"]
 [ext_resource type="Script" uid="uid://c506vaugcsd0r" path="res://levels/level_01/compass_arrow.gd" id="9_compass"]
 [ext_resource type="PackedScene" path="res://ui/world_grade.tscn" id="10_grade"]
 [ext_resource type="PackedScene" path="res://ui/damage_flash.tscn" id="11_flash"]
@@ -31,11 +30,10 @@ bg_color = Color(0.62, 0.78, 0.2, 1)
 [node name="Level01" type="Node2D" unique_id=1288549895]
 script = ExtResource("1_level")
 heal_scene = ExtResource("7_heal")
-boss_scene = ExtResource("8_boss")
 next_level_path = "res://levels/level_02/level_02.tscn"
 starting_pickup_path = NodePath("Entities/CanePickup")
-pickup_hint = "Подберите клюку и мясной пирог в центре"
-ready_hint = "Атакуйте клюкой: ЛКМ / RT / X · бросьте мясной пирог: Q / LB"
+pickup_hint = "Подберите клюку и капустный пирог в центре"
+ready_hint = "Атакуйте клюкой: ЛКМ / RT / X · сбросьте капустный пирог: E / RB"
 
 [node name="Floor" type="Node2D" parent="." unique_id=711410135]
 script = ExtResource("2_grid")
@@ -62,7 +60,7 @@ has_meat_pie = false
 has_cabbage_pie = false
 
 [node name="CanePickup" parent="Entities" unique_id=331722914 instance=ExtResource("21_cane")]
-grants_meat_pie = true
+grants_cabbage_pie = true
 
 [node name="Compass" type="Node2D" parent="Entities" unique_id=2105312950]
 script = ExtResource("9_compass")
@@ -123,17 +121,5 @@ mouse_filter = 2
 theme_override_styles/background = SubResource("BossBg")
 theme_override_styles/fill = SubResource("BossFill")
 show_percentage = false
-
-[node name="DebugLabel" type="Label" parent="LevelHUD" unique_id=102998936]
-modulate = Color(1, 1, 1, 0.6)
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 12.0
-offset_top = -30.0
-offset_right = 700.0
-offset_bottom = -8.0
-grow_vertical = 0
-theme_override_font_sizes/font_size = 13
 
 [node name="EndScreen" parent="." unique_id=277560676 instance=ExtResource("14_end")]

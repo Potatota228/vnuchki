@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://actors/ranged_zombie/zombie_shot.gd" id="1_script"]
+
+[sub_resource type="CircleShape2D" id="ShotShape"]
+radius = 8.0
+
+[node name="ZombieShot" type="Node2D"]
+script = ExtResource("1_script")
+z_index = 1
+
+[node name="Sweep" type="ShapeCast2D" parent="."]
+enabled = false
+shape = SubResource("ShotShape")
+collision_mask = 5

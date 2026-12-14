@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Vnuchki"
-run/main_scene="res://levels/level_01/level_01.tscn"
+run/main_scene="res://ui/intro.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
@@ -20,6 +20,7 @@ config/icon="res://icon.svg"
 JuiceFX="*res://autoload/juice_fx.gd"
 Streak="*res://autoload/streak.gd"
 Sfx="*res://audio/sfx.tscn"
+AdminMenu="*res://ui/admin_menu.tscn"
 
 [display]
 

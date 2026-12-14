@@ -73,7 +73,8 @@ func _process(_delta: float) -> void:
 		_hitstop_end_msec = 0
 		Engine.time_scale = 1.0
 
-	_update_shake(real_delta)
+	if not get_tree().paused:
+		_update_shake(real_delta)
 
 
 func _update_shake(dt: float) -> void:

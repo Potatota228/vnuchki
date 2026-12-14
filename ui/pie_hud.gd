@@ -9,6 +9,7 @@ extends CanvasLayer
 var _grandma: Grandma
 var _was_ready := {&"meat": true, &"cabbage": true}
 var _flash := {&"meat": 0.0, &"cabbage": 0.0}
+var _ready_pulse_time := 0.0
 
 @onready var _canvas: Control = $Slots
 
@@ -19,6 +20,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_ready_pulse_time += delta
 	if _grandma == null:
 		return
 	for kind in [&"meat", &"cabbage"]:
@@ -48,7 +50,12 @@ func _draw_slot(c: Vector2, kind: StringName, color: Color, key: String) -> void
 	if not _grandma.has_pie(kind):
 		return
 	var ratio := _grandma.get_pie_cooldown_ratio(kind)
+	var is_ready := ratio <= 0.0
+	var pulse := (sin(_ready_pulse_time * TAU / 1.35) + 1.0) * 0.5
 	var flash: float = _flash[kind]
+	if is_ready:
+		var halo_alpha := 0.12 + pulse * 0.18
+		_canvas.draw_circle(c, slot_radius + 9.0 + pulse * 2.0, Color(color.r, color.g, color.b, halo_alpha))
 	_canvas.draw_circle(c, slot_radius + 3.0 + flash * 6.0, Color(0, 0, 0, 0.6))
 	_canvas.draw_circle(c, slot_radius, color if ratio <= 0.0 else color.darkened(0.55))
 	# Пирожок-иконка.
@@ -67,5 +74,10 @@ func _draw_slot(c: Vector2, kind: StringName, color: Color, key: String) -> void
 		_canvas.draw_string(ThemeDB.fallback_font, c + Vector2(-12, 7), str(secs), HORIZONTAL_ALIGNMENT_CENTER, 24, 18, Color.WHITE)
 	if flash > 0.0:
 		_canvas.draw_arc(c, slot_radius + 4.0, 0, TAU, 32, Color(1, 1, 0.8, flash), 3.0)
+	if is_ready:
+		_canvas.draw_arc(c, slot_radius + 5.0 + pulse, 0, TAU, 40, Color(1.0, 0.96, 0.72, 0.55 + pulse * 0.45), 2.0 + pulse, true)
+		var key_rect := Rect2(c + Vector2(-16, slot_radius + 6), Vector2(32, 18))
+		_canvas.draw_rect(key_rect, Color(1.0, 0.88, 0.38, 0.78 + pulse * 0.22))
+		_canvas.draw_rect(key_rect, Color(0.08, 0.07, 0.04, 0.95), false, 1.5)
 	_canvas.draw_string_outline(ThemeDB.fallback_font, c + Vector2(-16, slot_radius + 18), key, HORIZONTAL_ALIGNMENT_CENTER, 32, 14, 4, Color.BLACK)
 	_canvas.draw_string(ThemeDB.fallback_font, c + Vector2(-16, slot_radius + 18), key, HORIZONTAL_ALIGNMENT_CENTER, 32, 14, Color.WHITE)

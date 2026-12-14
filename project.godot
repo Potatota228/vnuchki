@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Vnuchki"
 run/main_scene="res://levels/level_01/level_01.tscn"
-config/features=PackedStringArray("4.6", "GL Compatibility")
+config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [autoload]

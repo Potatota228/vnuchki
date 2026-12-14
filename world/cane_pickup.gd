@@ -7,13 +7,25 @@ signal collected
 
 var _taken: bool = false
 
+@onready var _label: Label = $LabelLayer/Label
+
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	if grants_meat_pie:
-		$Label.text = "Клюка + мясной пирог"
-		$Label.offset_left = -130.0
-		$Label.offset_right = 130.0
+		_label.text = "Клюка + мясной пирог"
+		_label.offset_left = -130.0
+		_label.offset_right = 130.0
+	_update_label_position()
+
+
+func _process(_delta: float) -> void:
+	_update_label_position()
+
+
+func _update_label_position() -> void:
+	var label_width := 260.0 if grants_meat_pie else 90.0
+	_label.position = get_global_transform_with_canvas().origin + Vector2(-label_width * 0.5, -53.0)
 
 
 func _on_body_entered(body: Node2D) -> void:

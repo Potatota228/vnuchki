@@ -34,8 +34,8 @@ heal_scene = ExtResource("7_heal")
 boss_scene = ExtResource("8_boss")
 level_number = 2
 starting_pickup_path = NodePath("Entities/NeedlesPickup")
-pickup_hint = "Подбери спицы и капустный пирог впереди"
-ready_hint = "Спицы: ПКМ · Мясной пирог: Q / LB · Капустный: E / RB"
+pickup_hint = "Подберите спицы и капустный пирог впереди"
+ready_hint = "Атакуйте спицами: ПКМ · бросьте мясной пирог: Q / LB · сбросьте капустный пирог: E / RB"
 
 [node name="Floor" type="Node2D" parent="." unique_id=711410135]
 script = ExtResource("2_grid")
@@ -78,7 +78,7 @@ script = ExtResource("9_compass")
 [node name="PieHUD" parent="." unique_id=64921134 instance=ExtResource("20_pies")]
 
 [node name="LevelHUD" type="CanvasLayer" parent="." unique_id=66023442]
-layer = 5
+layer = 8
 
 [node name="WaveLabel" type="Label" parent="LevelHUD" unique_id=2082470533]
 anchors_preset = 5
@@ -92,7 +92,22 @@ grow_horizontal = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 24
-text = "Приготовься…"
+text = "Приготовьтесь…"
+horizontal_alignment = 1
+
+[node name="ControlsLabel" type="Label" parent="LevelHUD"]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -500.0
+offset_top = 48.0
+offset_right = 500.0
+offset_bottom = 76.0
+grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
 horizontal_alignment = 1
 
 [node name="BossBar" type="ProgressBar" parent="LevelHUD" unique_id=325611659]
@@ -100,9 +115,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -220.0
-offset_top = 52.0
+offset_top = 82.0
 offset_right = 220.0
-offset_bottom = 68.0
+offset_bottom = 98.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_styles/background = SubResource("BossBg")

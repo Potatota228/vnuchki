@@ -28,8 +28,8 @@ extends Node2D
 @export var level_number: int = 1
 @export_file("*.tscn") var next_level_path: String = ""
 @export var starting_pickup_path: NodePath
-@export var pickup_hint: String = "Подойди к клюке в центре, чтобы подобрать её"
-@export var ready_hint: String = "Клюка подобрана! Атака: ЛКМ / RT / X"
+@export var pickup_hint: String = "Подойдите к клюке в центре, чтобы подобрать её"
+@export var ready_hint: String = "Клюка подобрана! Атакуйте клюкой: ЛКМ / RT / X"
 
 enum State { PICKUP, PAUSE, WAVE, BOSS, ENDED }
 
@@ -39,6 +39,7 @@ var _timer: float = 0.0
 var _boss: Boss
 var _boss_dead: bool = false
 var _exit_gate: int = -1
+var _controls_hint_left: float = 0.0
 
 @onready var _arena: Arena = $Arena
 @onready var _spawner: ZombieSpawner = $Spawner
@@ -46,6 +47,7 @@ var _exit_gate: int = -1
 @onready var _grandma: Grandma = $Entities/Grandma
 @onready var _compass: CompassArrow = $Entities/Compass
 @onready var _wave_label: Label = $LevelHUD/WaveLabel
+@onready var _controls_label: Label = $LevelHUD/ControlsLabel
 @onready var _boss_bar: ProgressBar = $LevelHUD/BossBar
 @onready var _debug_label: Label = $LevelHUD/DebugLabel
 @onready var _end_screen: EndScreen = $EndScreen
@@ -60,6 +62,7 @@ func _ready() -> void:
 		starting_pickup.collected.connect(_on_starting_pickup_collected)
 	_arena.exit_reached.connect(_on_exit_reached)
 	_grandma.died.connect(func(): state = State.ENDED)
+	_grandma.bitten.connect(_on_player_bitten)
 	_boss_bar.visible = false
 	_debug_label.visible = debug_keys and OS.is_debug_build()
 	_update_hud()
@@ -69,10 +72,17 @@ func _on_starting_pickup_collected() -> void:
 	if state == State.PICKUP:
 		state = State.PAUSE
 		_timer = first_wave_delay
+		_controls_hint_left = 30.0
 		_update_hud()
 
 
+func _on_player_bitten() -> void:
+	_controls_hint_left = maxf(_controls_hint_left, 5.0)
+	_update_hud()
+
+
 func _process(delta: float) -> void:
+	_controls_hint_left = maxf(_controls_hint_left - delta, 0.0)
 	match state:
 		State.PAUSE:
 			_timer -= delta
@@ -185,20 +195,22 @@ func _update_hud() -> void:
 			_wave_label.text = pickup_hint
 		State.PAUSE:
 			if wave == 0:
-				_wave_label.text = ready_hint
+				_wave_label.text = "Первая волна через %d" % ceili(_timer)
 			else:
 				_wave_label.text = "Волна %d / %d через %d" % [wave + 1, wave_sizes.size(), ceili(_timer)]
 		State.WAVE:
 			_wave_label.text = "Волна %d / %d" % [wave, wave_sizes.size()]
 		State.BOSS:
 			if _boss_dead:
-				_wave_label.text = "Босс повержен — к калитке!"
+				_wave_label.text = "Босс повержен. Пройдите к калитке."
 			else:
-				_wave_label.text = "БОСС  ·  калитка открыта" if next_level_path.is_empty() else "Победи босса, чтобы открыть калитку"
+				_wave_label.text = "БОСС  ·  калитка открыта" if next_level_path.is_empty() else "Победите босса, чтобы открыть калитку"
 		State.ENDED:
 			_wave_label.text = ""
 	if state != State.ENDED:
 		_wave_label.text = "Уровень %d · %s" % [level_number, _wave_label.text]
+	_controls_label.text = ready_hint
+	_controls_label.visible = state != State.ENDED and _controls_hint_left > 0.0
 
 
 func _unhandled_input(event: InputEvent) -> void:
